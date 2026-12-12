@@ -1,6 +1,6 @@
 # Bug Detective
 
-Base local para investigação de bugs Java. A tela inicial consulta o Spring Boot Actuator pelo proxy do Vite. O indicador inclui o estado da conexão com PostgreSQL. O cadastro de projetos está disponível via API. A tela de gerenciamento, a indexação e o diagnóstico serão implementados nas próximas etapas.
+Base local para investigação de bugs Java. A interface inclui início, projetos e investigações. As listas são somente leitura, com paginação. O indicador no cabeçalho consulta a saúde da API a cada 30 segundos e permite verificação manual.
 
 ## Execução local
 
@@ -43,3 +43,9 @@ Com os dois serviços ativos, `curl -fsS http://127.0.0.1:5173/actuator/health` 
 Consulte [a arquitetura](docs/architecture.md) e [a infraestrutura local](infrastructure/README.md).
 
 Consulte o [guia da API de investigações](docs/investigations.md) para cadastrar, filtrar, mudar o estado e arquivar investigações.
+
+## Navegação local
+
+Abra [Início](http://127.0.0.1:5173/), [Projetos](http://127.0.0.1:5173/projetos) ou [Investigações](http://127.0.0.1:5173/investigacoes). O Vite encaminha as consultas ao backend local. Em outro servidor, configure o retorno de index.html para as rotas do React e preserve o proxy da API. A barra lateral lembra a preferência de recolhimento. No celular, feche o menu selecionando uma página ou pressionando Esc.
+
+O cliente em frontend/src/services/http.ts obtém o token CSRF antes das escritas, usa o cookie da mesma origem e mantém os erros de campo do ProblemDetail. Os formulários continuam previstos para as etapas 1.10 e 1.11.
