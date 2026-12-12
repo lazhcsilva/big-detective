@@ -29,4 +29,24 @@ public record Investigation(
             throw new BusinessException("Descrição obrigatória");
         }
     }
+
+    public Investigation edit(String title, String description, String expected, String observed, Instant now) {
+        if (status == InvestigationStatus.COMPLETED || status == InvestigationStatus.CANCELLED) {
+            throw new BusinessException("Investigações encerradas não podem ser editadas.");
+        }
+        return new Investigation(id, projectVersionId, title, description, expected, observed, status, createdAt, now);
+    }
+
+    public Investigation transition(InvestigationStatus next, Instant now) {
+        boolean allowed = switch (status) {
+            case CREATED -> next == InvestigationStatus.IN_PROGRESS || next == InvestigationStatus.CANCELLED;
+            case IN_PROGRESS -> next == InvestigationStatus.COMPLETED || next == InvestigationStatus.CANCELLED;
+            case COMPLETED, CANCELLED -> false;
+        };
+        if (!allowed) {
+            throw new BusinessException("Transição de status não permitida.");
+        }
+        return new Investigation(id, projectVersionId, title, description, expectedBehavior,
+                observedBehavior, next, createdAt, now);
+    }
 }

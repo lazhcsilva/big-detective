@@ -19,6 +19,11 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/projects/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/projects/*/versions", "/api/v1/projects/*/versions/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/projects/*/versions", "/api/v1/projects/*/versions/git").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/investigations", "/api/v1/investigations/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/investigations").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/investigations/*").permitAll()
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/investigations/*/status").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/investigations/*").permitAll()
                 .anyRequest().denyAll()).build();
     }
 }

@@ -42,4 +42,7 @@ public class InvestigationJpaEntity {
 
     @Column(name = "updated_at", nullable = false)
     public Instant updatedAt;
+
+    @Column(name = "archived_at")
+    public Instant archivedAt;
 }

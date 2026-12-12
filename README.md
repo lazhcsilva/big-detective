@@ -41,3 +41,5 @@ export PATH="$PWD/.tools/node_modules/.bin:$PATH"
 Com os dois serviços ativos, `curl -fsS http://127.0.0.1:5173/actuator/health` deve retornar status UP.
 
 Consulte [a arquitetura](docs/architecture.md) e [a infraestrutura local](infrastructure/README.md).
+
+Consulte o [guia da API de investigações](docs/investigations.md) para cadastrar, filtrar, mudar o estado e arquivar investigações.
