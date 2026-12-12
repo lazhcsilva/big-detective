@@ -17,6 +17,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/api/v1/projects").permitAll()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/projects/*").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/projects/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/projects/*/versions", "/api/v1/projects/*/versions/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/projects/*/versions", "/api/v1/projects/*/versions/git").permitAll()
                 .anyRequest().denyAll()).build();
     }
 }
