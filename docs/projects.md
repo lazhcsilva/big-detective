@@ -61,7 +61,7 @@ Exemplo de corpo para o POST manual:
 
 A revisão manual é obrigatória e aceita até 512 caracteres. A branch é opcional e aceita até 4096. Espaços nas extremidades são removidos. A revisão é comparada como texto e precisa ser única dentro do projeto, independentemente da branch. O cadastro manual funciona sem Git e não verifica se a revisão existe.
 
-Os dois modos retornam 201 com Location e os campos id, projectId, revision, branch e createdAt. Use id como projectVersionId nas futuras investigações. Os erros seguem ProblemDetail para entrada inválida (400), projeto ausente ou arquivado ou versão fora do projeto (404), duplicidade (409) e Git indisponível (422).
+Os dois modos retornam 201 com Location e os campos id, projectId, revision, branch e createdAt. Use id como projectVersionId ao criar uma investigação. Os erros seguem ProblemDetail para entrada inválida (400), projeto ausente ou arquivado ou versão fora do projeto (404), duplicidade (409) e Git indisponível (422).
 
 O modo Git revalida a raiz autorizada e lê apenas referências locais de um diretório .git convencional. Aceita HEAD destacado (branch nula), referências soltas e packed-refs de até 8 MiB. Usa JGit para validar nome de referência e identificador SHA-1. Não verifica a existência do objeto, não inclui modificações sem commit e não cria snapshot. Worktrees com arquivo .git, reftable e SHA-256 exigem cadastro manual. Não usa rede ou comandos Git.
 

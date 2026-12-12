@@ -1,14 +1,15 @@
-# Arquitetura inicial
+# Arquitetura ao final da Fase 1
 
 O backend usa Java 21, Spring Boot 3.5.12 e Gradle 8.14.3. A linha 3.5 foi escolhida para integrar o BOM do Spring AI 1.1.3. Os módulos compartilham o processo. Crie domínio, casos de uso e adaptadores em cada pacote conforme surgir comportamento real.
 
-- project e investigation vão gerir projetos, versões e investigações. A migração V1 cria essas três tabelas com chaves estrangeiras.
-- stacktrace, sourcecode e callgraph vão interpretar exceções e mapear chamadas. JavaParser, Symbol Solver e JGit estão disponíveis.
+- project e investigation gerenciam projetos, versões e investigações. A migração V1 cria essas três tabelas com chaves estrangeiras.
+- stacktrace valida e armazena texto tratado. A interpretação e o grafo ficam para as fases 2 e 3. O cadastro Git já usa JGit para validar referências locais.
 - evidence, hypothesis e report vão registrar referências verificáveis e separar observações de inferências.
 - intelligence reserva a integração com Ollama e OpenAI. Os clientes estão no classpath, sem provedores configurados ou envio de código.
-- security permite apenas GET de saúde e documentação. Antes de expor operações de negócio, defina autenticação e autorização. Preserve a proteção CSRF.
+- security permite saúde, documentação, token e rotas de negócio explicitamente listadas. A aplicação é local, sem login, com CSRF nas escritas e bloqueio das demais rotas.
+- dashboard usa JdbcClient em uma consulta PostgreSQL para obter os indicadores e os cinco casos recentes sem carregar anexos.
 
-React 19 usa TanStack Query e Zod na consulta de saúde. Tailwind 4 e componentes locais seguem a configuração para shadcn/ui. Monaco, React Flow, formulários, roteamento e gráficos estão instalados para as próximas telas. Ao integrar Monaco, empacote os recursos localmente.
+React 19 usa React Router, TanStack Query, React Hook Form e Zod. O cliente HTTP centraliza CSRF e ProblemDetail. O dashboard utiliza CSS para o gráfico. Monaco e React Flow permanecem disponíveis para as próximas fases.
 
 Acesso ao código investigado deve ser somente leitura e limitado a diretórios autorizados. Não execute scripts dos projetos analisados. Lucene, pgvector e Tree-sitter ficam para etapas futuras.
 
