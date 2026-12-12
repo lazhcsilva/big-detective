@@ -49,3 +49,11 @@ Consulte o [guia da API de investigações](docs/investigations.md) para cadastr
 Abra [Início](http://127.0.0.1:5173/), [Projetos](http://127.0.0.1:5173/projetos) ou [Investigações](http://127.0.0.1:5173/investigacoes). O Vite encaminha as consultas ao backend local. Em outro servidor, configure o retorno de index.html para as rotas do React e preserve o proxy da API. A barra lateral lembra a preferência de recolhimento. No celular, feche o menu selecionando uma página ou pressionando Esc.
 
 O cliente em frontend/src/services/http.ts obtém o token CSRF antes das escritas, usa o cookie da mesma origem e mantém os erros de campo do ProblemDetail. Os formulários continuam previstos para as etapas 1.10 e 1.11.
+
+## Dashboard
+
+Abra o [Dashboard](http://127.0.0.1:5173/dashboard) pelo menu ou pela página inicial. Após atualizar o código da etapa 1.9, reinicie o backend para registrar GET /api/v1/dashboard. Não há nova migração.
+
+A consulta retorna activeProjects, investigations (created, inProgress, completed, cancelled) e recent (até cinco investigações ordenadas por criação). O total soma os quatro estados. Projetos arquivados ficam fora do indicador de projetos ativos. Suas investigações continuam no histórico até serem arquivadas individualmente. Uma investigação concluída não implica diagnóstico confirmado.
+
+Use os cartões e a legenda para abrir as listas. O filtro de estado aparece na URL e pode ser removido em Limpar filtro. A página consulta a API a cada minuto enquanto visível e também pelo botão Atualizar. Se uma atualização falhar, o painel mantém os últimos dados disponíveis com um aviso.
