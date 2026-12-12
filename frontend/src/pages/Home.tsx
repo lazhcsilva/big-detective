@@ -36,7 +36,7 @@ export function Home() {
         <small><Layers3 size={15}/> Área de trabalho</small>
         <h1>Central de investigação</h1>
         <p>Consulte seus projetos e acompanhe a investigação de falhas em cada versão do código.</p>
-        <Link className="primary" to="/investigacoes">Ver investigações <ArrowRight size={17} /></Link>
+        <Link className="primary" to="/dashboard">Abrir dashboard <ArrowRight size={17} /></Link>
       </div>
       <Radar />
     </section>

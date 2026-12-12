@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Activity, ArrowUpRight, Bug, ChevronRight, FileCode2, FolderGit2, House, Menu,
+import { Activity, ArrowUpRight, Bug, ChevronRight, FileCode2, FolderGit2, House, LayoutDashboard, Menu,
   Monitor, PanelLeftClose, PanelLeftOpen, RefreshCw, ScanSearch, X } from 'lucide-react'
 import { checkHealth } from '../services/health'
 
 export const sections = [
   { to: '/', label: 'Início', icon: House },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/projetos', label: 'Projetos', icon: FolderGit2 },
   { to: '/investigacoes', label: 'Investigações', icon: ScanSearch },
 ]
