@@ -39,4 +39,4 @@ Combine projectId, projectVersionId e status na query. Exemplo: GET /api/v1/inve
 
 Entrada inválida retorna 400. Falta de CSRF nas escritas retorna 403. Versão ou investigação ausente retorna 404. Transição indevida, edição de registro encerrado ou gravação em projeto arquivado retorna 422.
 
-A V3 acrescenta archived_at e um índice parcial para histórico. Flyway aplica a migração ao iniciar o backend. O armazenamento de stack traces pertence à etapa 1.7.
+A V3 acrescenta archived_at e um índice parcial para histórico. Flyway aplica a migração ao iniciar o backend. Consulte o [guia de stack traces](stack-traces.md) para anexar e consultar exceções.

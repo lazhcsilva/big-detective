@@ -56,6 +56,15 @@ public class InvestigationService {
         investigations.archive(id, now());
     }
 
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void requireOpenForAttachment(UUID id) {
+        var investigation = writable(id);
+        if (investigation.status() == InvestigationStatus.COMPLETED
+                || investigation.status() == InvestigationStatus.CANCELLED) {
+            throw new BusinessException("Investigações encerradas não aceitam novos anexos.");
+        }
+    }
+
     private Investigation writable(UUID id) {
         var current = investigations.lock(id).orElseThrow(InvestigationService::missing);
         requireActiveProject(current.projectVersionId());
