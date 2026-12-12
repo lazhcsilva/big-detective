@@ -1,6 +1,6 @@
 # Bug Detective
 
-Base local para investigação de bugs Java. A tela inicial consulta o Spring Boot Actuator pelo proxy do Vite. O indicador inclui o estado da conexão com PostgreSQL. Ainda não há cadastro, indexação de projetos, diagnóstico ou chamadas de IA.
+Base local para investigação de bugs Java. A tela inicial consulta o Spring Boot Actuator pelo proxy do Vite. O indicador inclui o estado da conexão com PostgreSQL. O cadastro de projetos está disponível via API. A tela de gerenciamento, a indexação e o diagnóstico serão implementados nas próximas etapas.
 
 ## Execução local
 
@@ -22,7 +22,7 @@ Na raiz, execute em dois terminais separados.
 ./dev-frontend.sh
 ```
 
-Abra [a interface](http://127.0.0.1:5173), [a saúde da API](http://127.0.0.1:8080/actuator/health) ou [o Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html). A documentação ainda não contém operações de negócio.
+Abra [a interface](http://127.0.0.1:5173), [a saúde da API](http://127.0.0.1:8080/actuator/health) ou [o Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html). Consulte o [guia da API de projetos](docs/projects.md) para configurar o diretório autorizado e usar o token CSRF.
 
 O primeiro script cria um arquivo local .env com senha aleatória quando ausente, inicia o banco e executa o backend. Preserve esse arquivo enquanto usar o volume. Se optar por configurar manualmente, use DB_PASSWORD com valor alfanumérico sem aspas. Nunca versione o .env.
 
