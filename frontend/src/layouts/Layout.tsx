@@ -51,7 +51,7 @@ export function Layout() {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const title = sections.find(item => item.to === pathname.replace(/\/$/, ''))?.label
-    ?? (pathname.startsWith('/projetos/') ? 'Detalhes do projeto' : pathname === '/' ? 'Início' : 'Página não encontrada')
+    ?? (pathname.startsWith('/investigacoes/') ? 'Investigação' : pathname.startsWith('/projetos/') ? 'Detalhes do projeto' : pathname === '/' ? 'Início' : 'Página não encontrada')
   useEffect(() => {
     document.title = title + ' · Bug Detective'
     dialog.current?.close()

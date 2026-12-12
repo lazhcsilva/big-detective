@@ -14,7 +14,9 @@ public interface InvestigationRepository {
     Optional<Investigation> find(UUID id);
     Optional<Investigation> lock(UUID id);
     void archive(UUID id, Instant now);
-    Result search(UUID projectId, UUID versionId, InvestigationStatus status, int page, int size);
+    record Context(UUID projectId, String projectName, String revision, String branch, boolean archived) {}
+    Optional<Context> context(UUID id);
+    Result search(UUID projectId, UUID versionId, InvestigationStatus status, String title, int page, int size);
 
     record Result(List<Investigation> items, long total) {}
 }

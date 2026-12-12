@@ -55,13 +55,13 @@ export function Dashboard() {
         <div><h2>Investigações recentes</h2><Link to="/investigacoes">Ver todas <ArrowRight size={15}/></Link></div>
         {data.recent.length ? <ol>{data.recent.map(item =>
           <li key={item.id}>
-            <div><strong title={item.title}>{item.title}</strong>
+            <div><strong title={item.title}><Link to={"/investigacoes/" + item.id}>{item.title}</Link></strong>
               <p>{item.projectName} · <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time></p>
             </div>
             <span className={'tag ' + item.status}>{labels[item.status]}</span>
           </li>)}</ol> :
           <div className="dash-empty"><ScanSearch size={34}/><h3>Nenhuma investigação criada</h3>
-            <p>{data.activeProjects ? 'Crie uma investigação pela API usando uma versão cadastrada.' : 'Comece cadastrando um projeto e uma versão.'}</p>
+            <p>{data.activeProjects ? 'Crie uma investigação usando uma versão cadastrada.' : 'Comece cadastrando um projeto e uma versão.'}</p>
             <Link to="/projetos">Ver projetos <ArrowRight size={15}/></Link></div>}
       </section>
     </div>

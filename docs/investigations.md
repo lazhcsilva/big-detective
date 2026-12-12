@@ -40,3 +40,15 @@ Combine projectId, projectVersionId e status na query. Exemplo: GET /api/v1/inve
 Entrada inválida retorna 400. Falta de CSRF nas escritas retorna 403. Versão ou investigação ausente retorna 404. Transição indevida, edição de registro encerrado ou gravação em projeto arquivado retorna 422.
 
 A V3 acrescenta archived_at e um índice parcial para histórico. Flyway aplica a migração ao iniciar o backend. Consulte o [guia de stack traces](stack-traces.md) para anexar e consultar exceções.
+
+## Interface de investigações • etapa 1.11
+
+Reinicie o backend após atualizar a etapa 1.11. A página de detalhes usa GET /api/v1/investigations/{id}/context para recuperar projectId, projectName, revision, branch e archived (estado de arquivamento do projeto). Não há migração nova.
+
+1. Em Projetos, registre um projeto e pelo menos uma versão.
+2. Em Investigações, escolha Nova investigação. Selecione projeto e versão, informe título e descrição e, se necessário, preencha os comportamentos esperado e observado.
+3. Após salvar, use Anexar stack trace para cada exceção. Revise o texto e remova informações sensíveis antes do envio. O anexo é independente do cadastro. A falha no envio não desfaz o caso. O navegador pode normalizar quebras de linha ao colar texto. O histórico mostra a data e indica se houve mascaramento. Abra um anexo para consultar o texto tratado.
+4. Use Iniciar para mudar o status manualmente. Concluir ou cancelar impede reabertura, edição e novos anexos. Arquivar remove o caso das consultas. A interface pede confirmação dessas mudanças.
+5. Combine busca por título, projeto, versão e status. O parâmetro title pesquisa uma parte literal do título, sem distinguir maiúsculas e minúsculas, antes da paginação. Volte pelo link Investigações para preservar os filtros da URL.
+
+O dashboard permite abrir as investigações recentes pelo título. Contadores e listas são invalidados após alterações. O histórico de projetos arquivados permanece em modo de leitura. A interpretação automática das exceções está prevista para a fase 2.

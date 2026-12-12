@@ -8,7 +8,7 @@ import { addVersion, archiveProject, projectInput, saveProject, versionInput, ty
 
 type Close = { close: () => void }
 
-function Dialog({ title, close, busy, children }: Close & { title: string, busy: boolean, children: ReactNode }) {
+export function Dialog({ title, close, busy, children }: Close & { title: string, busy: boolean, children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -34,7 +34,7 @@ export function Failure({ error }: { error: unknown }) {
   </div>
 }
 
-function Actions({ close, busy, label, danger }: Close & { busy: boolean, label: string, danger?: boolean }) {
+export function Actions({ close, busy, label, danger }: Close & { busy: boolean, label: string, danger?: boolean }) {
   return <div className="form-actions">
     <button type="button" onClick={close} disabled={busy}>Cancelar</button>
     <button type="submit" className={danger ? 'danger' : 'primary'} disabled={busy}>

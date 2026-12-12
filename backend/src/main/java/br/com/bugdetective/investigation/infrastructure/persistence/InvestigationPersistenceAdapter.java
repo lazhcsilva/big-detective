@@ -40,8 +40,13 @@ class InvestigationPersistenceAdapter implements InvestigationRepository {
         repository.archive(id, now);
     }
 
-    public Result search(UUID projectId, UUID versionId, InvestigationStatus status, int page, int size) {
-        var rows = repository.search(projectId, versionId, status, PageRequest.of(page, size));
+    public Optional<Context> context(UUID id) {
+        return repository.context(id).map(row -> new Context(row.getProjectId(), row.getProjectName(),
+                row.getRevision(), row.getBranch(), row.getArchived()));
+    }
+
+    public Result search(UUID projectId, UUID versionId, InvestigationStatus status, String title, int page, int size) {
+        var rows = repository.search(projectId, versionId, status, title, PageRequest.of(page, size));
         return new Result(rows.map(mapper::toDomain).getContent(), rows.getTotalElements());
     }
 }

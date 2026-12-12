@@ -35,9 +35,13 @@ public class InvestigationService {
         return investigations.find(id).orElseThrow(InvestigationService::missing);
     }
 
-    public InvestigationRepository.Result search(UUID projectId, UUID versionId, InvestigationStatus status,
+    public InvestigationRepository.Context context(UUID id) {
+        return investigations.context(id).orElseThrow(InvestigationService::missing);
+    }
+
+    public InvestigationRepository.Result search(UUID projectId, UUID versionId, InvestigationStatus status, String title,
                                                  int page, int size) {
-        return investigations.search(projectId, versionId, status, page, size);
+        return investigations.search(projectId, versionId, status, title, page, size);
     }
 
     @Transactional
