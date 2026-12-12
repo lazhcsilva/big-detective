@@ -1,3 +1,4 @@
+import { Projects } from './features/projects/Projects'
 import { Dashboard } from './pages/Dashboard'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { Layout } from './layouts/Layout'
@@ -11,8 +12,8 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="projetos" element={<Directory key="projects" resource="projects" />} />
-          <Route path="investigacoes" element={<Directory key="investigations" resource="investigations" />} />
+          <Route path="projetos/:id?" element={<Projects />} />
+          <Route path="investigacoes" element={<Directory />} />
           <Route path="*" element={<><h1>Página não encontrada</h1><Link className="accent" to="/">Voltar ao início</Link></>} />
         </Route>
       </Routes>

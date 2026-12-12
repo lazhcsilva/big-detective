@@ -61,7 +61,7 @@ export function Dashboard() {
             <span className={'tag ' + item.status}>{labels[item.status]}</span>
           </li>)}</ol> :
           <div className="dash-empty"><ScanSearch size={34}/><h3>Nenhuma investigação criada</h3>
-            <p>{data.activeProjects ? 'Crie uma investigação pela API usando uma versão cadastrada.' : 'Comece cadastrando um projeto e uma versão pela API.'}</p>
+            <p>{data.activeProjects ? 'Crie uma investigação pela API usando uma versão cadastrada.' : 'Comece cadastrando um projeto e uma versão.'}</p>
             <Link to="/projetos">Ver projetos <ArrowRight size={15}/></Link></div>}
       </section>
     </div>

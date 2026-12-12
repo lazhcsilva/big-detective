@@ -1,6 +1,6 @@
 # Bug Detective
 
-Base local para investigação de bugs Java. A interface inclui início, projetos e investigações. As listas são somente leitura, com paginação. O indicador no cabeçalho consulta a saúde da API a cada 30 segundos e permite verificação manual.
+Base local para investigação de bugs Java. A interface inclui início, projetos e investigações. Projetos permite cadastro, edição, arquivamento e registro de versões. Investigações permanece em modo de consulta. O indicador no cabeçalho consulta a saúde da API a cada 30 segundos e permite verificação manual.
 
 ## Execução local
 
@@ -48,7 +48,7 @@ Consulte o [guia da API de investigações](docs/investigations.md) para cadastr
 
 Abra [Início](http://127.0.0.1:5173/), [Projetos](http://127.0.0.1:5173/projetos) ou [Investigações](http://127.0.0.1:5173/investigacoes). O Vite encaminha as consultas ao backend local. Em outro servidor, configure o retorno de index.html para as rotas do React e preserve o proxy da API. A barra lateral lembra a preferência de recolhimento. No celular, feche o menu selecionando uma página ou pressionando Esc.
 
-O cliente em frontend/src/services/http.ts obtém o token CSRF antes das escritas, usa o cookie da mesma origem e mantém os erros de campo do ProblemDetail. Os formulários continuam previstos para as etapas 1.10 e 1.11.
+O cliente em frontend/src/services/http.ts obtém o token CSRF antes das escritas, usa o cookie da mesma origem e mantém os erros de campo do ProblemDetail. Os formulários de investigações estão previstos para a etapa 1.11.
 
 ## Dashboard
 
