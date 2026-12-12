@@ -1,0 +1,13 @@
+server:
+  address: 127.0.0.1
+spring:
+  application:
+    name: bug-detective
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5434/bug_detective}
+    username: bug_detective
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate

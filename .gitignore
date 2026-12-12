@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.tools/
+.deps
+.build
+*.log
+.gradle/
+build/
+node_modules/
+dist/
+coverage/
+.idea/
+.vscode/
+*.iml
+*.tsbuildinfo
+.DS_Store
