@@ -1,5 +1,6 @@
 package br.com.bugdetective.project.domain.model;
 
+import br.com.bugdetective.shared.exception.BusinessException;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -17,10 +18,10 @@ public record Project(
         Objects.requireNonNull(id);
         Objects.requireNonNull(createdAt);
         if (name == null || name.isBlank() || name.length() > 160) {
-            throw new IllegalArgumentException("Nome obrigatório com até 160 caracteres");
+            throw new BusinessException("Nome obrigatório com até 160 caracteres");
         }
         if (sourcePath != null && sourcePath.isBlank()) {
-            throw new IllegalArgumentException("Diretório vazio");
+            throw new BusinessException("Diretório vazio");
         }
         Objects.requireNonNull(updatedAt);
     }

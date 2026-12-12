@@ -1,5 +1,6 @@
 package br.com.bugdetective.investigation.domain.model;
 
+import br.com.bugdetective.shared.exception.BusinessException;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -22,10 +23,10 @@ public record Investigation(
         Objects.requireNonNull(status);
         Objects.requireNonNull(updatedAt);
         if (title == null || title.isBlank() || title.length() > 240) {
-            throw new IllegalArgumentException("Título obrigatório com até 240 caracteres");
+            throw new BusinessException("Título obrigatório com até 240 caracteres");
         }
         if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Descrição obrigatória");
+            throw new BusinessException("Descrição obrigatória");
         }
     }
 }
