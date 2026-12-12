@@ -135,4 +135,22 @@ class InvestigationApiTest {
         mvc.perform(get(API).param("status", "INVALID")).andExpect(status().isBadRequest());
         mvc.perform(patch(API + "/" + UUID.randomUUID() + "/status")).andExpect(status().isForbidden());
     }
+
+    @Test
+    void exposesContextAndFiltersTitlesBeforePagination() throws Exception {
+        var version = setupVersion();
+        String url = create(version);
+        jdbc.update("UPDATE investigation SET title = 'Alíquota 5%' WHERE project_version_id = ?", version);
+        create(version);
+        mvc.perform(get(API).param("title", "QUOTA 5%").param("size", "1").param("projectId", project.toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].title").value("Alíquota 5%"));
+        mvc.perform(get(url + "/context")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.projectName").value("ERP")).andExpect(jsonPath("$.revision").value("v1"))
+                .andExpect(jsonPath("$.archived").value(false));
+        jdbc.update("UPDATE project SET archived_at = now() WHERE id = ?", project);
+        mvc.perform(get(url + "/context")).andExpect(jsonPath("$.archived").value(true));
+        jdbc.update("UPDATE investigation SET archived_at = now() WHERE project_version_id = ?", version);
+        mvc.perform(get(url + "/context")).andExpect(status().isNotFound());
+    }
 }

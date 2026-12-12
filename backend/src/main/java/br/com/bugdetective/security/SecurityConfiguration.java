@@ -28,6 +28,7 @@ public class SecurityConfiguration {
                         "/api/v1/investigations/*/stack-traces/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/investigations/*/stack-traces").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/dashboard").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/investigations/*/context").permitAll()
                 .anyRequest().denyAll()).build();
     }
 }

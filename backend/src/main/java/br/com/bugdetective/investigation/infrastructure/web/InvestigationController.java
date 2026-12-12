@@ -1,5 +1,6 @@
 package br.com.bugdetective.investigation.infrastructure.web;
 
+import br.com.bugdetective.investigation.application.InvestigationRepository;
 import br.com.bugdetective.investigation.application.InvestigationService;
 import br.com.bugdetective.investigation.domain.model.Investigation;
 import br.com.bugdetective.investigation.domain.model.InvestigationStatus;
@@ -35,13 +36,19 @@ public class InvestigationController {
         return InvestigationResponse.of(service.get(id));
     }
 
+    @GetMapping("/{id}/context")
+    public InvestigationRepository.Context context(@PathVariable UUID id) {
+        return service.context(id);
+    }
+
     @GetMapping
     public InvestigationPage list(@RequestParam(required = false) UUID projectId,
                                   @RequestParam(required = false) UUID projectVersionId,
                                   @RequestParam(required = false) InvestigationStatus status,
+                                  @RequestParam(defaultValue = "") @Size(max = 240) String title,
                                   @RequestParam(defaultValue = "0") @Min(0) @Max(21474836) int page,
                                   @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        var result = service.search(projectId, projectVersionId, status, page, size);
+        var result = service.search(projectId, projectVersionId, status, title.strip(), page, size);
         return new InvestigationPage(result.items().stream().map(InvestigationResponse::of).toList(),
                 result.total(), page, size);
     }

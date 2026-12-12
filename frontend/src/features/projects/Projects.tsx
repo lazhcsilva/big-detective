@@ -10,7 +10,7 @@ import './projects.css'
 const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 const pageNumber = z.coerce.number().int().min(0).max(21474836).catch(0)
 
-function Pager({ page, total, change }: { page: number, total: number, change: (next: number) => void }) {
+export function Pager({ page, total, change }: { page: number, total: number, change: (next: number) => void }) {
   if (!page && total <= pageSize) return null
   return <div className="pager">
     <button aria-label="Página anterior" disabled={!page} onClick={() => change(page - 1)}><ChevronLeft/></button>
@@ -19,7 +19,7 @@ function Pager({ page, total, change }: { page: number, total: number, change: (
   </div>
 }
 
-function Retry({ error, retry }: { error: unknown, retry: () => void }) {
+export function Retry({ error, retry }: { error: unknown, retry: () => void }) {
   return <div className="panel"><Failure error={error}/><button className="primary" onClick={retry}>Tentar novamente</button></div>
 }
 
