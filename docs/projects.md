@@ -64,3 +64,11 @@ A revisão manual é obrigatória e aceita até 512 caracteres. A branch é opci
 Os dois modos retornam 201 com Location e os campos id, projectId, revision, branch e createdAt. Use id como projectVersionId nas futuras investigações. Os erros seguem ProblemDetail para entrada inválida (400), projeto ausente ou arquivado ou versão fora do projeto (404), duplicidade (409) e Git indisponível (422).
 
 O modo Git revalida a raiz autorizada e lê apenas referências locais de um diretório .git convencional. Aceita HEAD destacado (branch nula), referências soltas e packed-refs de até 8 MiB. Usa JGit para validar nome de referência e identificador SHA-1. Não verifica a existência do objeto, não inclui modificações sem commit e não cria snapshot. Worktrees com arquivo .git, reftable e SHA-256 exigem cadastro manual. Não usa rede ou comandos Git.
+
+## Interface de projetos • etapa 1.10
+
+Em Projetos, clique em Novo projeto e informe nome e diretório absoluto na máquina do backend. O servidor confere a raiz autorizada. A descrição é opcional. Ao salvar, a interface abre /projetos/{id}. Use o link Projetos nessa página para retornar à busca e à página anteriores.
+
+Em Histórico de versões, escolha Nova versão para informar a revisão ou Usar Git para confirmar a leitura do HEAD. Se o projeto não tiver diretório, edite o cadastro antes de usar Git. Uma rejeição mantém o formulário aberto. Consulte os limites e as restrições do modo Git acima.
+
+Arquivar pede confirmação, preserva as versões e retira o projeto da lista ativa. O histórico de investigações permanece visível, somente para leitura. O dashboard consulta os dados atualizados quando aberto novamente.
