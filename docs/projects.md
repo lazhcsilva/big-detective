@@ -41,3 +41,26 @@ console.log(response.status, await response.json())
 ```
 
 Use o mesmo cookie de sessão e cabeçalho CSRF em POST, PUT e DELETE. Solicite um novo token se a sessão expirar. POST e PUT exigem name com até 160 caracteres e sourcePath. A descrição é opcional e sua omissão no PUT limpa o valor anterior.
+
+## Versões de projetos • etapa 1.5
+
+Use a base /api/v1/projects/{projectId}/versions para um projeto ativo. Substitua os identificadores pelos UUIDs retornados pela API. Ambos os POST exigem o mesmo mecanismo CSRF do cadastro de projetos.
+
+| Método e caminho relativo à base | Resultado |
+| --- | --- |
+| POST na base | Registra uma revisão informada pelo usuário |
+| POST /git | Lê a referência HEAD do diretório cadastrado, sem corpo |
+| GET ?page=0&size=20 | Lista versões da mais recente para a mais antiga, até 100 por página |
+| GET /{id} | Consulta uma versão pelo projeto e pelo identificador da versão |
+
+Exemplo de corpo para o POST manual:
+
+```json
+{"revision":"release-2026.12","branch":"release"}
+```
+
+A revisão manual é obrigatória e aceita até 512 caracteres. A branch é opcional e aceita até 4096. Espaços nas extremidades são removidos. A revisão é comparada como texto e precisa ser única dentro do projeto, independentemente da branch. O cadastro manual funciona sem Git e não verifica se a revisão existe.
+
+Os dois modos retornam 201 com Location e os campos id, projectId, revision, branch e createdAt. Use id como projectVersionId nas futuras investigações. Os erros seguem ProblemDetail para entrada inválida (400), projeto ausente ou arquivado ou versão fora do projeto (404), duplicidade (409) e Git indisponível (422).
+
+O modo Git revalida a raiz autorizada e lê apenas referências locais de um diretório .git convencional. Aceita HEAD destacado (branch nula), referências soltas e packed-refs de até 8 MiB. Usa JGit para validar nome de referência e identificador SHA-1. Não verifica a existência do objeto, não inclui modificações sem commit e não cria snapshot. Worktrees com arquivo .git, reftable e SHA-256 exigem cadastro manual. Não usa rede ou comandos Git.
