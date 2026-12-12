@@ -13,6 +13,10 @@ public class SecurityConfiguration {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/swagger-ui.html",
                         "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/csrf", "/api/v1/projects", "/api/v1/projects/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/projects").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/projects/*").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/projects/*").permitAll()
                 .anyRequest().denyAll()).build();
     }
 }

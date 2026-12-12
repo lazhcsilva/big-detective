@@ -11,3 +11,5 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+bugdetective:
+  source-root: ${BUG_DETECTIVE_SOURCE_ROOT:}
