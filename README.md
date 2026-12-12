@@ -2,6 +2,10 @@
 
 Base local para investigação de bugs Java. A interface inclui início, projetos e investigações. Projetos permite cadastro, edição, arquivamento e registro de versões. Investigações permite cadastrar casos, editar relatos, acompanhar estados e anexar stack traces. O indicador no cabeçalho consulta a saúde da API a cada 30 segundos e permite verificação manual.
 
+## Fase 1 • Gestão de investigações
+
+O fluxo disponível cobre projeto, versão, relato, anexos, estados e dashboard. A interpretação automática começa na Fase 2. Consulte o [relatório de validação](docs/phase-one-validation.md), o [guia de anexos](docs/stack-traces.md) e a [arquitetura](docs/architecture.md).
+
 ## Execução local
 
 Use Bash, OpenSSL, JDK 21, Docker com Compose e Node 22.12+ com npm. O Gradle Wrapper acompanha o projeto. A primeira execução precisa de internet para baixar dependências.
@@ -15,6 +19,7 @@ npm install --prefix .tools node@22 npm@11
 Na raiz, execute em dois terminais separados.
 
 ```bash
+export BUG_DETECTIVE_SOURCE_ROOT="$PWD"
 ./dev-backend.sh
 ```
 
@@ -30,6 +35,12 @@ O segundo script usa o Node local quando disponível e instala as dependências 
 
 Encerre os servidores com Ctrl+C nos respectivos terminais e execute `docker compose stop db` na raiz. O volume mantém os dados.
 
+## IntelliJ e VS Code
+
+No IntelliJ, vincule backend/build.gradle.kts ao Gradle Wrapper com Java 21. Execute BugDetectiveApplication com o diretório de trabalho na raiz do repositório e o argumento de programa `--spring.config.import=file:./.env[.properties]`. Use um .env local com DB_PASSWORD correspondente ao volume e BUG_DETECTIVE_SOURCE_ROOT apontando para uma raiz absoluta autorizada. Inicie o banco com `docker compose up -d --wait db` na raiz. Não envie o .env ao Git.
+
+No VS Code, abra frontend e execute `../dev-frontend.sh`. Ao preferir o script de backend, exporte a raiz na sessão antes de iniciá-lo, pois dev-backend.sh lê somente DB_PASSWORD do .env. O exemplo acima autoriza o diretório do próprio projeto.
+
 ## Validação
 
 ```bash
@@ -37,6 +48,8 @@ Encerre os servidores com Ctrl+C nos respectivos terminais e execute `docker com
 export PATH="$PWD/.tools/node_modules/.bin:$PATH"
 (cd frontend && npm ci && npm test && npm run build)
 ```
+
+Para executar o fluxo de navegador em ambiente isolado após os builds, rode `python3 scripts/validate-phase-one.py` mantendo o PATH acima. Requer Python 3, Google Chrome, Docker e acesso ao npm. Consulte o [roteiro de validação](docs/phase-one-validation.md) antes de executar.
 
 Com os dois serviços ativos, `curl -fsS http://127.0.0.1:5173/actuator/health` deve retornar status UP.
 
