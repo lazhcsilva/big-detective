@@ -11,3 +11,11 @@ O backend usa Java 21, Spring Boot 3.5.12 e Gradle 8.14.3. A linha 3.5 foi escol
 React 19 usa TanStack Query e Zod na consulta de saúde. Tailwind 4 e componentes locais seguem a configuração para shadcn/ui. Monaco, React Flow, formulários, roteamento e gráficos estão instalados para as próximas telas. Ao integrar Monaco, empacote os recursos localmente.
 
 Acesso ao código investigado deve ser somente leitura e limitado a diretórios autorizados. Não execute scripts dos projetos analisados. Lucene, pgvector e Tree-sitter ficam para etapas futuras.
+
+## Domínio e persistência da fase 1
+
+Project, ProjectVersion e Investigation são records Java. Os adaptadores usam entidades JPA e MapStruct. Os relacionamentos usam UUIDs com chaves estrangeiras, sem carregamento automático de coleções. Ao criar registros relacionados, persista primeiro o projeto, depois a versão e por último a investigação.
+
+O arquivamento de Project preserva o histórico. O caminho pode estar ausente em registros antigos e não concede autorização de leitura. Os casos de uso devem fornecer updatedAt a cada alteração. A revisão é única por projeto. InvestigationStatus é persistido pelo nome e limitado pela migração V2.
+
+Antes de aplicar V2 a uma base existente, confira revisões e descrições vazias e estados fora da lista permitida. A migração rejeita esses registros sem tentar corrigir seu significado. O build do backend usa Docker para testar PostgreSQL 17 com Testcontainers.
