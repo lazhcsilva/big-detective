@@ -1,6 +1,6 @@
 # Interpretador Java • especificação 2.1
 
-Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de frames na 2.4. A interpretação completa continua prevista para as próximas etapas. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de frames na 2.4. A etapa 2.5 integra esses componentes para interpretar a cadeia principal. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
 
 ## Fronteiras
 
@@ -33,7 +33,7 @@ Os [records de domínio](../backend/src/main/java/br/com/bugdetective/stacktrace
 
 Uma linha em branco, máscara, frame, marcador, novo cabeçalho ou log reconhecido encerra a mensagem sem consumir a linha. Logs são reconhecidos por níveis convencionais em maiúsculas ou horários e datas em formatos usuais. Outros textos podem ser ambíguos. Um identificador qualificado como `exemplo.Falha` é um candidato sintático, sem verificar a hierarquia Java.
 
-O leitor não processa linhas acima de 16.384 unidades UTF-16. O coordenador futuro precisa verificar esse limite antes de despachar cada linha e emitir LIMIT_REACHED. A atribuição de pai e profundidade e a emissão dos avisos pertencem às próximas etapas.
+O leitor não processa linhas acima de 16.384 unidades UTF-16. O coordenador verifica esse limite antes de despachar cada linha e emitir LIMIT_REACHED. O coordenador atribui pai e profundidade e emite os avisos.
 
 ## Frames explícitos implementados na 2.4
 
@@ -43,7 +43,17 @@ Por exemplo, para `at br.com.loja.Pedido.salvar(Pedido.java:87)` na linha físic
 
 O prefixo opcional de módulo mantém a versão quando presente, como java.base@21.0.1. Os nomes de classes internas, lambdas e proxies ficam intactos. Um arquivo sem número mantém lineNumber null. Native Method e Unknown Source têm localizações distintas e source null. A leitura aceita nomes de arquivos sem espaços ou separadores de caminho. Não consulta o sistema de arquivos.
 
-O coordenador deve verificar o limite de linha antes da classificação. Dentro do limite, `isFrameLine(line)` identifica o prefixo at. Se o prefixo existe e parse retorna vazio, o coordenador poderá emitir MALFORMED_FRAME. As demais linhas seguem para as outras regras. As abreviações e a associação com exceções serão tratadas separadamente.
+O coordenador deve verificar o limite de linha antes da classificação. Dentro do limite, `isFrameLine(line)` identifica o prefixo at. Se o prefixo existe e parse retorna vazio, o coordenador poderá emitir MALFORMED_FRAME. As demais linhas seguem para as outras regras. O coordenador associa os frames explícitos às exceções. A expansão das abreviações fica para 2.6.
+
+## Cadeia principal implementada na 2.5
+
+[JavaStackTraceParser.parse(content)](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/parser/JavaStackTraceParser.java) recebe o conteúdo já tratado pelo domínio. A chamada é local, sem persistência ou acesso a arquivos. Cada execução mantém seu próprio estado. O resultado é um StackTraceAnalysis imutável.
+
+O primeiro cabeçalho principal estabelece a indentação base. Cada Caused by válido nesse nível fecha a exceção anterior, preserva seus frames e abre a próxima com a linha do pai e a profundidade incrementada. As posições recomeçam em 1, inclusive quando o pai não tem frames. Uma segunda raiz ou um marcador de causa truncado interrompe a leitura com aviso. Sem raiz, o resultado é UNRECOGNIZED.
+
+No exemplo multiple-causes.txt, as linhas 1, 3 e 4 formam a cadeia. A linha 5 integra a mensagem da PSQLException e a linha 6 é seu primeiro frame. deepestCause() indica a última exceção registrada da cadeia principal. A origem do problema ainda precisa de investigação.
+
+O coordenador limita a cadeia a 64 níveis, 8.192 frames, 100 avisos e 16.384 unidades UTF-16 por linha. A etapa 2.5 isola blocos Suppressed indentados e sinaliza abreviações como linhas não reconhecidas. O resultado fica parcial até a implementação da árvore de supressões e da reconstrução na 2.6. Não há endpoint ou alteração de interface nesta etapa.
 
 ## Processamento sequencial
 
