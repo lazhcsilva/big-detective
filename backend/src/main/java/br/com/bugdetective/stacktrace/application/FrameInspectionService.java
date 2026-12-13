@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -59,12 +60,26 @@ public class FrameInspectionService {
     public Optional<SourceFile> read(UUID investigationId, UUID traceId, int headerLine, int position) {
         var input = load(investigationId, traceId);
         return input.frames().stream().filter(f -> f.headerLine() == headerLine && f.frame().position() == position)
-                .findFirst().flatMap(item -> {
-                    String key = key(item);
-                    if (key == null) return Optional.empty();
-                    return Optional.ofNullable(sources.find(input.directory(), input.revision(), java.util.Set.of(key)).get(key))
-                            .filter(file -> file.at(item.frame().source().lineNumber()) == SourceStatus.RESOLVED);
-                });
+                .findFirst().flatMap(item -> resolve(input, item));
+    }
+
+    Optional<SourceFile> readVerified(UUID investigationId, UUID traceId, String revision, FrameAssessment saved) {
+        if (saved.sourceStatus() != SourceStatus.RESOLVED) return Optional.empty();
+        var input = load(investigationId, traceId);
+        if (input.directory() == null || !revision.equals(input.revision())) return Optional.empty();
+        var previous = saved.classified();
+        return input.frames().stream()
+                .filter(current -> current.headerLine() == previous.headerLine()
+                        && current.frame().equals(previous.frame()))
+                .findFirst().flatMap(current -> resolve(input, current))
+                .filter(file -> file.relativePath().equals(saved.relativePath()));
+    }
+
+    private Optional<SourceFile> resolve(Input input, ClassifiedFrame item) {
+        String key = key(item);
+        if (key == null || input.directory() == null) return Optional.empty();
+        return Optional.ofNullable(sources.find(input.directory(), input.revision(), Set.of(key)).get(key))
+                .filter(file -> file.at(item.frame().source().lineNumber()) == SourceStatus.RESOLVED);
     }
 
     Input load(UUID investigationId, UUID traceId) {

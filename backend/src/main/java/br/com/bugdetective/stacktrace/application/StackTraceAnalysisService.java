@@ -65,6 +65,26 @@ public class StackTraceAnalysisService {
         });
     }
 
+    public record SourceView(int frameId, String revision, String relativePath, int lineNumber, String content) {
+        @Override
+        public String toString() {
+            return "SourceView[frameId=" + frameId + "]";
+        }
+    }
+
+    public SourceView source(UUID investigationId, UUID traceId, UUID analysisId, int frameId) {
+        var saved = get(investigationId, traceId, analysisId);
+        if (frameId < 1 || frameId > saved.assessments().size()) {
+            throw new ResourceNotFoundException("Frame não encontrado.");
+        }
+        var assessment = saved.assessments().get(frameId - 1);
+        String revision = saved.summary().revision();
+        var file = inspections.readVerified(investigationId, traceId, revision, assessment)
+                .orElseThrow(() -> new BusinessException("Código indisponível para esta referência e revisão."));
+        return new SourceView(frameId, revision, file.relativePath(),
+                assessment.classified().frame().source().lineNumber(), file.content());
+    }
+
     private void requireTrace(UUID investigationId, UUID traceId) {
         if (!repository.belongsTo(investigationId, traceId)) {
             throw new ResourceNotFoundException("Stack trace não encontrado.");

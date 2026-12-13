@@ -10,6 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        String analyses = "/api/v1/investigations/*/stack-traces/*/analyses";
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/swagger-ui.html",
                         "/swagger-ui/**", "/v3/api-docs/**").permitAll()
@@ -27,6 +28,9 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/investigations/*/stack-traces",
                         "/api/v1/investigations/*/stack-traces/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/investigations/*/stack-traces").permitAll()
+                .requestMatchers(HttpMethod.POST, analyses).permitAll()
+                .requestMatchers(HttpMethod.GET, analyses, analyses + "/*", analyses + "/*/frames",
+                        analyses + "/*/frames/*/source").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/dashboard").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/investigations/*/context").permitAll()
                 .anyRequest().denyAll()).build();
