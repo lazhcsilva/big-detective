@@ -1,6 +1,6 @@
 # Interpretador Java • especificação 2.1
 
-Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de frames na 2.4. A etapa 2.5 integra esses componentes para interpretar a cadeia principal. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de frames na 2.4. A etapa 2.5 integra esses componentes na cadeia principal e a 2.6 interpreta supressões e abreviações. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
 
 ## Fronteiras
 
@@ -43,17 +43,25 @@ Por exemplo, para `at br.com.loja.Pedido.salvar(Pedido.java:87)` na linha físic
 
 O prefixo opcional de módulo mantém a versão quando presente, como java.base@21.0.1. Os nomes de classes internas, lambdas e proxies ficam intactos. Um arquivo sem número mantém lineNumber null. Native Method e Unknown Source têm localizações distintas e source null. A leitura aceita nomes de arquivos sem espaços ou separadores de caminho. Não consulta o sistema de arquivos.
 
-O coordenador deve verificar o limite de linha antes da classificação. Dentro do limite, `isFrameLine(line)` identifica o prefixo at. Se o prefixo existe e parse retorna vazio, o coordenador poderá emitir MALFORMED_FRAME. As demais linhas seguem para as outras regras. O coordenador associa os frames explícitos às exceções. A expansão das abreviações fica para 2.6.
+O coordenador deve verificar o limite de linha antes da classificação. Dentro do limite, `isFrameLine(line)` identifica o prefixo at. Se o prefixo existe e parse retorna vazio, o coordenador poderá emitir MALFORMED_FRAME. As demais linhas seguem para as outras regras. O coordenador associa os frames explícitos às exceções. A reconstrução de abreviações usa o contexto da exceção pai.
 
 ## Cadeia principal implementada na 2.5
 
 [JavaStackTraceParser.parse(content)](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/parser/JavaStackTraceParser.java) recebe o conteúdo já tratado pelo domínio. A chamada é local, sem persistência ou acesso a arquivos. Cada execução mantém seu próprio estado. O resultado é um StackTraceAnalysis imutável.
 
-O primeiro cabeçalho principal estabelece a indentação base. Cada Caused by válido nesse nível fecha a exceção anterior, preserva seus frames e abre a próxima com a linha do pai e a profundidade incrementada. As posições recomeçam em 1, inclusive quando o pai não tem frames. Uma segunda raiz ou um marcador de causa truncado interrompe a leitura com aviso. Sem raiz, o resultado é UNRECOGNIZED.
+O primeiro cabeçalho principal estabelece a indentação base. Cada Caused by válido nesse nível fecha a exceção anterior, preserva seus frames e abre a próxima com a linha do pai e a profundidade incrementada. As posições recomeçam em 1, inclusive quando o pai não tem frames. Uma segunda raiz encerra a leitura com aviso. Um marcador truncado isola o ramo afetado. Sem raiz, o resultado é UNRECOGNIZED.
 
 No exemplo multiple-causes.txt, as linhas 1, 3 e 4 formam a cadeia. A linha 5 integra a mensagem da PSQLException e a linha 6 é seu primeiro frame. deepestCause() indica a última exceção registrada da cadeia principal. A origem do problema ainda precisa de investigação.
 
-O coordenador limita a cadeia a 64 níveis, 8.192 frames, 100 avisos e 16.384 unidades UTF-16 por linha. A etapa 2.5 isola blocos Suppressed indentados e sinaliza abreviações como linhas não reconhecidas. O resultado fica parcial até a implementação da árvore de supressões e da reconstrução na 2.6. Não há endpoint ou alteração de interface nesta etapa.
+## Supressões e abreviações implementadas na 2.6
+
+A pilha de contextos guarda os ramos ativos por indentação. Em suppressed-exception.txt, o cabeçalho da linha 3 é uma supressão da raiz. A causa da linha 5 pertence à supressão. A linha 7 volta à indentação inicial e é a causa principal mais profunda. Uma referência circular produz CIRCULAR_REFERENCE sem criar uma exceção ou seguir a referência. Um cabeçalho inválido isola os descendentes ambíguos até uma relação compatível.
+
+Em omitted-frames.txt, o marcador da linha 7 pede os dois últimos frames do pai. Os frames da filha têm traceLine 6, 3 e 4, com posições 1, 2 e 3. Os dois últimos têm markerLine 7 e origem RECONSTRUCTED. Uma nova abreviação em um descendente preserva traceLine e registra seu próprio marcador.
+
+Contagens inválidas, pai com lacunas e marcadores repetidos ou fora da posição terminal geram INVALID_OMISSION. O interpretador conserva os frames explícitos e descarta expansões inconsistentes. Quando a expansão excederia o limite global, nenhum dos frames solicitados é adicionado. O texto tratado do anexo continua disponível para consultar o marcador pelo número da linha.
+
+Os [testes da etapa 2.6](../backend/src/test/java/br/com/bugdetective/stacktrace/domain/parser/AdvancedStackTraceParserTest.java) comparam o manifesto completo em LF, CRLF e CR. A interpretação continua local, sem alterações na API ou na interface.
 
 ## Processamento sequencial
 
@@ -69,9 +77,9 @@ Percorrer uma vez as linhas, preservando a indentação antes de identificar o c
 
 ## Limites iniciais para validação em 2.12
 
-O upload já limita a entrada a 256 KiB UTF-8. Para a interpretação, propor até 16.384 caracteres UTF-16 por linha, 256 exceções, 64 níveis incluindo a raiz, 8.192 frames somando reconstruções e 100 avisos incluindo o terminal. Se exceder um limite, parar antes do item excedente e emitir LIMIT_REACHED na linha correspondente (reservar a última vaga de aviso). Sem raiz, manter UNRECOGNIZED com LIMIT_REACHED nesse caso. Não truncar campos silenciosamente. Medir custo antes de ajustar esses valores.
+O upload já limita a entrada a 256 KiB UTF-8. A interpretação aceita até 16.384 caracteres UTF-16 por linha, 256 exceções, 64 níveis incluindo a raiz, 8.192 frames somando reconstruções e 100 avisos incluindo o terminal. Se exceder um limite, parar antes do item excedente e emitir LIMIT_REACHED na linha correspondente (reservar a última vaga de aviso). Sem raiz, manter UNRECOGNIZED com LIMIT_REACHED nesse caso. Não truncar campos silenciosamente. Medir custo antes de ajustar esses valores.
 
-Em 2.6, gerar casos no limite e uma unidade acima para cada contador, com processamento iterativo. Variar finais de linha, profundidade, contagens e entradas malformadas. Manter o limite do upload e suas rejeições na camada existente.
+Os testes exercitam os limites e entradas acima deles. O controle de tamanho do upload permanece na camada de captura.
 
 ## Oráculo dos exemplos
 

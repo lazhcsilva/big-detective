@@ -62,7 +62,7 @@ public final class JavaExceptionParser {
     private static boolean isBoundary(String line) {
         if (line.isEmpty() || line.startsWith("***") || line.startsWith("...")
                 || line.startsWith("[CIRCULAR REFERENCE:") || JavaTraceSyntax.isCauseMarker(line)
-                || line.startsWith("Suppressed:") || line.startsWith("Exception in thread ")
+                || JavaTraceSyntax.isSuppressedMarker(line) || line.startsWith("Exception in thread ")
                 || JavaTraceSyntax.FRAME_PREFIX.matcher(line).lookingAt() || LOG.matcher(line).lookingAt()) {
             return true;
         }
