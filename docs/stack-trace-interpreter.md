@@ -1,6 +1,6 @@
 # Interpretador Java • especificação 2.1
 
-Contrato proposto para 2.2 a 2.6. Ainda não há parser executável. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+Domínio implementado na etapa 2.2. As regras de processamento orientam as etapas 2.3 a 2.6. Ainda não há parser executável. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
 
 ## Fronteiras
 
@@ -15,6 +15,15 @@ Contrato proposto para 2.2 a 2.6. Ainda não há parser executável. Consulte o 
 - StackFrame contém posição por exceção (a partir de 1), linha física do anexo, módulo opcional, classe qualificada, método, arquivo e linha Java opcionais, tipo SOURCE, NATIVE ou UNKNOWN e origem EXPLICIT ou RECONSTRUCTED. Para reconstruções guardar também a linha do marcador e o vínculo com o frame original. Contar frames explícitos e reconstruídos separadamente.
 - ParsingWarning contém código e linha física, sem reproduzir texto. COMPLETE indica estrutura reconhecida sem avisos, mesmo com Unknown Source ou sem mensagem. PARTIAL requer ao menos uma exceção e um aviso. UNRECOGNIZED indica ausência de cabeçalho válido, sem frames inventados, com NO_EXCEPTION na linha 1 em vez de avisos por linha. Uma falha interna é erro de execução.
 - Posições físicas começam em 1, inclusive linhas vazias. Aceitar LF, CRLF e CR sem contar CRLF duas vezes. Campos ausentes usam null. Preservar a ordem, sem eliminar chamadas repetidas.
+
+## Domínio implementado na 2.2
+
+Os [records de domínio](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/model/) recebem dados já estruturados. As listas são cópias imutáveis. O anexo StackTrace continua independente. Os [testes unitários](../backend/src/test/java/br/com/bugdetective/stacktrace/domain/model/StackTraceAnalysisTest.java) constroem os objetos diretamente.
+
+- StackTraceAnalysis.status() deriva o estado. deepestCause() retorna a última exceção da cadeia principal, a própria raiz quando isolada ou Optional.empty() sem raiz. countFrames(origin) separa as duas origens.
+- ParsedException.simpleName() deriva o nome simples. parentLine identifica o cabeçalho pai. A lista segue a ordem física, com supressões antes da causa do mesmo pai.
+- StackFrame.traceLine identifica a linha explícita original. Em reconstruct(position, marker), markerLine aponta para a abreviação atual. A análise valida o sufixo contra o pai imediato. SourceReference representa arquivo e linha Java informados, sem garantir que o arquivo existe.
+- FrameCategory e FrameRelevance reservam o vocabulário das etapas 2.7 e 2.8. Um frame recém-interpretado ainda não recebe classificação ou prioridade.
 
 ## Processamento sequencial
 
