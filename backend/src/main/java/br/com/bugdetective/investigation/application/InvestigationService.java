@@ -69,6 +69,15 @@ public class InvestigationService {
         }
     }
 
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Investigation requireOpenForAnalysis(UUID id) {
+        var current = writable(id);
+        if (current.status() == InvestigationStatus.COMPLETED || current.status() == InvestigationStatus.CANCELLED) {
+            throw new BusinessException("Investigações encerradas não aceitam novas análises.");
+        }
+        return current;
+    }
+
     private Investigation writable(UUID id) {
         var current = investigations.lock(id).orElseThrow(InvestigationService::missing);
         requireActiveProject(current.projectVersionId());

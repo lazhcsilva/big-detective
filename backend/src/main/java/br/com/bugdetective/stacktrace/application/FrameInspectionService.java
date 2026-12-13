@@ -10,6 +10,7 @@ import br.com.bugdetective.stacktrace.domain.model.ClassifiedFrame;
 import br.com.bugdetective.stacktrace.domain.model.FrameAssessment;
 import br.com.bugdetective.stacktrace.domain.model.FrameCategory;
 import br.com.bugdetective.stacktrace.domain.model.ParsedException;
+import br.com.bugdetective.stacktrace.domain.model.StackTraceAnalysis;
 import br.com.bugdetective.stacktrace.domain.parser.JavaStackTraceParser;
 import org.springframework.stereotype.Service;
 
@@ -39,7 +40,10 @@ public class FrameInspectionService {
     }
 
     public List<FrameAssessment> inspect(UUID investigationId, UUID traceId) {
-        var input = load(investigationId, traceId);
+        return assess(load(investigationId, traceId));
+    }
+
+    List<FrameAssessment> assess(Input input) {
         var keys = input.frames().stream().map(FrameInspectionService::key)
                 .filter(Objects::nonNull).collect(Collectors.toSet());
         var files = sources.find(input.directory(), input.revision(), keys);
@@ -63,13 +67,14 @@ public class FrameInspectionService {
                 });
     }
 
-    private Input load(UUID investigationId, UUID traceId) {
+    Input load(UUID investigationId, UUID traceId) {
         var trace = traces.get(investigationId, traceId);
         var context = investigations.context(investigationId);
         var analysis = parser.parse(trace.content());
-        var frames = classifiers.forProject(context.projectId()).classify(analysis);
+        var classifier = classifiers.forProject(context.projectId());
+        var frames = classifier.classify(analysis);
         String directory = context.archived() ? null : projects.get(context.projectId()).sourcePath();
-        return new Input(directory, context.revision(), frames,
+        return new Input(directory, context.revision(), analysis, classifier.applicationPackages(), frames,
                 analysis.deepestCause().map(ParsedException::headerLine).orElse(0));
     }
 
@@ -87,7 +92,14 @@ public class FrameInspectionService {
         return frame.packageName().replace('.', '/') + "/" + file;
     }
 
-    private record Input(String directory, String revision, List<ClassifiedFrame> frames, int deepestLine) {
+    boolean isCurrent(UUID investigationId, Input input) {
+        var context = investigations.context(investigationId);
+        return !context.archived() && context.revision().equals(input.revision())
+                && Objects.equals(projects.get(context.projectId()).sourcePath(), input.directory());
+    }
+
+    record Input(String directory, String revision, StackTraceAnalysis analysis, List<String> packages,
+                 List<ClassifiedFrame> frames, int deepestLine) {
         @Override public String toString() { return "Input[frames=" + frames.size() + "]"; }
     }
 }
