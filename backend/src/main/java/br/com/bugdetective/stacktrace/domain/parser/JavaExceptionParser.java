@@ -8,14 +8,12 @@ import java.util.regex.Pattern;
 
 /** Lê um cabeçalho no índice indicado, sem consumir o próximo elemento estrutural. */
 public final class JavaExceptionParser {
-    static final int MAX_LINE_LENGTH = 16_384;
     private static final Pattern HEADER = Pattern.compile(
             "(?:(Caused by:|Suppressed:)\\h*+|Exception in thread \"[^\"]*+\"\\h++)?"
             + "([^\\s:]++)(?:: ?(.*)|\\h*)", Pattern.DOTALL);
     private static final Pattern LOG = Pattern.compile(
             "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}|\\d{2}:\\d{2}:\\d{2}"
             + "|\\[?(?:TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\b)");
-    private static final Pattern FRAME = Pattern.compile("at(?:\\h|$)");
 
     public record Header(int headerLine, int lineCount, ExceptionRelation relation,
                          String qualifiedName, String message) {
@@ -31,7 +29,7 @@ public final class JavaExceptionParser {
 
     public Optional<Header> parseAt(List<String> lines, int index) {
         String first = lines.get(index);
-        if (first.length() > MAX_LINE_LENGTH) {
+        if (first.length() > JavaTraceSyntax.MAX_LINE_LENGTH) {
             return Optional.empty();
         }
         var match = HEADER.matcher(first.stripLeading());
@@ -48,7 +46,7 @@ public final class JavaExceptionParser {
         int next = index + 1;
         while (next < lines.size()) {
             String line = lines.get(next);
-            if (line.length() > MAX_LINE_LENGTH || isBoundary(line.stripLeading())) {
+            if (line.length() > JavaTraceSyntax.MAX_LINE_LENGTH || isBoundary(line.stripLeading())) {
                 break;
             }
             if (initial != null || next > index + 1) {
@@ -65,30 +63,15 @@ public final class JavaExceptionParser {
         if (line.isEmpty() || line.startsWith("***") || line.startsWith("...")
                 || line.startsWith("[CIRCULAR REFERENCE:") || line.startsWith("Caused by:")
                 || line.startsWith("Suppressed:") || line.startsWith("Exception in thread ")
-                || FRAME.matcher(line).lookingAt() || LOG.matcher(line).lookingAt()) {
+                || JavaTraceSyntax.FRAME_PREFIX.matcher(line).lookingAt() || LOG.matcher(line).lookingAt()) {
             return true;
         }
         var match = HEADER.matcher(line);
         return match.matches() && isExceptionType(match.group(2));
     }
 
-    // Percurso iterativo evita recursão da regex em nomes com muitos segmentos.
     private static boolean isExceptionType(String name) {
-        boolean start = true;
-        boolean qualified = false;
-        for (int i = 0; i < name.length();) {
-            int cp = name.codePointAt(i);
-            if (cp == '.' && !start) {
-                qualified = true;
-                start = true;
-            } else if (start ? Character.isJavaIdentifierStart(cp) : Character.isJavaIdentifierPart(cp)) {
-                start = false;
-            } else {
-                return false;
-            }
-            i += Character.charCount(cp);
-        }
-        return !start && (qualified || name.endsWith("Exception")
+        return JavaTraceSyntax.isJavaName(name) && (name.contains(".") || name.endsWith("Exception")
                 || name.endsWith("Error") || name.endsWith("Throwable"));
     }
 }

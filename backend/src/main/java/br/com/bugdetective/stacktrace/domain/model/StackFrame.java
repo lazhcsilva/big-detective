@@ -16,6 +16,15 @@ public record StackFrame(int position, int traceLine, String moduleName, String 
         }
     }
 
+    public String packageName() {
+        int separator = className.lastIndexOf('.');
+        return separator < 0 ? null : className.substring(0, separator);
+    }
+
+    public String simpleClassName() {
+        return className.substring(className.lastIndexOf('.') + 1);
+    }
+
     // traceLine identifica a linha explícita original, mesmo após várias reconstruções.
     public StackFrame reconstruct(int newPosition, int marker) {
         return new StackFrame(newPosition, traceLine, moduleName, className, methodName, location, source, marker);
