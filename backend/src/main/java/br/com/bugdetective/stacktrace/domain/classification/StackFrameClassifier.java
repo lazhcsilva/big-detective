@@ -38,6 +38,10 @@ public final class StackFrameClassifier {
         return prefix;
     }
 
+    public List<String> applicationPackages() {
+        return packages;
+    }
+
     public List<ClassifiedFrame> classify(StackTraceAnalysis analysis) {
         return analysis.exceptions().stream()
                 .flatMap(e -> e.frames().stream().map(frame -> classify(e.headerLine(), frame))).toList();

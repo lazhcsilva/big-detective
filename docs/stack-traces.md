@@ -34,3 +34,5 @@ Somente CREATED e IN_PROGRESS em projeto ativo aceitam anexos. Investigações e
 ## Interpretação planejada
 
 A [especificação da etapa 2.1](stack-trace-interpreter.md) define o resultado esperado e os exemplos para os testes do interpretador Java.
+
+Consulte também o [histórico das interpretações da etapa 2.9](analysis-persistence.md).
