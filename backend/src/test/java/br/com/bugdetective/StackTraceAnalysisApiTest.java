@@ -173,6 +173,18 @@ class StackTraceAnalysisApiTest {
     }
 
     @Test
+    void searchesBeforePaginationAndPreservesOriginalFrameIds() throws Exception {
+        String detail = create(attach("Error\n at org.springframework.App.run(App.java:1)\n"
+                + " at exemplo.App.save(App.java:2)\n at exemplo.App.run(App.java:3)"));
+        mvc.perform(get(detail + "/frames?q=APP.RuN&hideFrameworks=true&size=1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(3));
+        mvc.perform(get(detail + "/frames?q=run&size=1&page=1"))
+                .andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.items[0].id").value(3));
+        mvc.perform(get(detail + "/frames").param("q", "x".repeat(161))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void validatesInputsAndDeniesUnlistedOperations() throws Exception {
         String detail = create(base);
         for (String query : new String[]{"size=101", "page=-1", "headerLine=0", "category=BAD", "relevance=BAD"}) {

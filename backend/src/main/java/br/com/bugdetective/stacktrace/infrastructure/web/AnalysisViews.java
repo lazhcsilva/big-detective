@@ -5,6 +5,7 @@ import br.com.bugdetective.stacktrace.domain.model.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -66,12 +67,16 @@ final class AnalysisViews {
 
     record FramePage(List<FrameView> items, int total, int page, int size) {
         static FramePage from(SavedAnalysis result, FrameCategory category, FrameRelevance relevance,
-                              Integer headerLine, int page, int size) {
+                              Integer headerLine, String query, boolean hideFrameworks, int page, int size) {
+            String term = query.strip().toLowerCase(Locale.ROOT);
             var frames = result.assessments();
             // O identificador é o ordinal original, antes de qualquer filtro ou paginação.
             var ids = IntStream.range(0, frames.size()).filter(i -> {
                 var frame = frames.get(i);
-                return (category == null || frame.classified().category() == category)
+                var call = frame.classified().frame();
+                return (!hideFrameworks || frame.classified().category() != FrameCategory.FRAMEWORK)
+                        && (term.isEmpty() || (call.className() + "." + call.methodName()).toLowerCase(Locale.ROOT).contains(term))
+                        && (category == null || frame.classified().category() == category)
                         && (relevance == null || frame.relevance() == relevance)
                         && (headerLine == null || frame.classified().headerLine() == headerLine);
             }).toArray();

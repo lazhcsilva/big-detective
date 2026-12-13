@@ -1,0 +1,30 @@
+# Análise visual • etapa 2.11
+
+Em **Investigações**, abra uma investigação ativa e anexe um stack trace autorizado. Use **Interpretar stack trace** junto ao anexo. Para anexos já processados, **Ver análise** abre o resultado mais recente. A página pode ser reaberta diretamente pelo endereço da análise.
+
+- **Histórico** permite selecionar um resultado anterior. **Reprocessar** solicita uma nova interpretação. Em caso de falha, a repetição pelo mesmo botão usa a chave da tentativa original enquanto o componente permanece aberto. Projetos arquivados e investigações encerradas ficam em modo de consulta.
+- **Análise** mostra a causa mais profunda registrada, revisão, versão do parser e contagens. Expanda ou recolha ramos da cadeia. Selecione o nome de uma exceção para consultar seus frames. A causa mais profunda não comprova o motivo da falha.
+- **Frames** aceita busca por classe e método, filtros de categoria e prioridade, opção de ocultar frameworks e paginação. Expanda uma linha para consultar justificativas e referências. Os identificadores originais permanecem estáveis.
+- **Original** mostra o anexo tratado. Acesse a linha de uma exceção, frame ou aviso para destacá-la. Uma chamada reconstruída permite consultar tanto a linha explícita quanto a abreviação.
+- **Ver código** aparece em referências RESOLVED de projetos ativos. O servidor revalida o acesso. O Monaco carrega localmente, em modo somente leitura, com sintaxe Java, indicação da revisão e destaque da linha. Clique no editor e use Ctrl+F para buscar. O arquivo sai da tela ao trocar de aba. A interface não mantém o texto do código no armazenamento local.
+
+## Exemplo para o próprio Bug Detective
+
+Use apenas um projeto autorizado e uma versão criada por **Usar Git**. Confirme que a linha 10 de BugDetectiveApplication.java existe nessa revisão. No IntelliJ, preserve os argumentos atuais e adicione um espaço seguido de `--bugdetective.classification.projects.UUID_DO_PROJETO[0]=br.com.bugdetective`, substituindo UUID_DO_PROJETO pelo ID do projeto. Reinicie o backend. Para conferir o editor, interprete ou reprocesse o exemplo sintético abaixo.
+
+```text
+java.lang.IllegalStateException: Falha de inicialização
+    at org.springframework.boot.SpringApplication.run(SpringApplication.java:37)
+    at java.base/java.lang.Thread.run(Thread.java:7)
+    Suppressed: java.io.IOException: Arquivo indisponível
+        ... 1 more
+Caused by: java.lang.NullPointerException: Configuração ausente
+    at br.com.bugdetective.BugDetectiveApplication.main(BugDetectiveApplication.java:10)
+    ... 2 more
+```
+
+O exemplo exercita três exceções, seis frames e uma referência da aplicação. Selecione **Só aplicação**, expanda o frame 4 e abra **Ver código**. Este é um exemplo de navegação sem relação com um erro real. Rótulos manuais sem revisão Git confirmada não habilitam o editor. Consulte os [limites de resolução](source-resolution.md) e o [contrato HTTP](analysis-api.md).
+
+## Testes
+
+Com os builds de backend e frontend prontos, Node 22, Chrome e Docker disponíveis, execute `python3 scripts/validate-phase-one.py --analysis` na raiz. Esse modo usa uma cópia Git local sem checkout do HEAD do projeto, um PostgreSQL temporário e portas independentes. O instalador temporário do Playwright pode consultar o npm. Os dados são sintéticos. O teste cobre 1366 e 390 pixels. O comando sem a opção continua executando a regressão da Fase 1.

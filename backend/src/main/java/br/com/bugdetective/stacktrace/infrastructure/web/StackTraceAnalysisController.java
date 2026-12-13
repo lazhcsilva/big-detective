@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -77,10 +78,13 @@ public class StackTraceAnalysisController {
             @PathVariable UUID analysisId, @RequestParam(required = false) FrameCategory category,
             @RequestParam(required = false) FrameRelevance relevance,
             @RequestParam(required = false) @Min(1) Integer headerLine,
+            @Parameter(description = "Trecho da classe qualificada ou método")
+            @RequestParam(defaultValue = "") @Size(max = 160) String q,
+            @RequestParam(defaultValue = "false") boolean hideFrameworks,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return noStore(FramePage.from(service.get(investigationId, stackTraceId, analysisId),
-                category, relevance, headerLine, page, size));
+                category, relevance, headerLine, q, hideFrameworks, page, size));
     }
 
     @GetMapping("/{analysisId}/frames/{frameId}/source")

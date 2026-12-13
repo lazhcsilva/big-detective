@@ -1,3 +1,4 @@
+import { TraceActions } from '../analysis/History'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileCode2, Plus } from 'lucide-react'
@@ -58,11 +59,13 @@ export function TraceHistory({ id, open }: { id: string, open: boolean }) {
     {history.isPending ? <p role="status">Carregando anexos…</p> : history.isError
       ? <Retry error={history.error} retry={history.refetch}/> : <>
         {history.data.items.length === 0 ? <p>Nenhum stack trace anexado.</p> :
-          <ul className="project-list">{history.data.items.map(item => <li key={item.id}>
+          <ul className="project-list">{history.data.items.map(item => <li className="trace-entry" key={item.id}>
             <button className="trace-row" onClick={() => select(item.id)}>
               <FileCode2 size={18}/>{new Date(item.createdAt).toLocaleString('pt-BR')}
               {item.redacted && <span className="tag">Mascarado</span>}<span className="accent">Abrir</span>
-            </button></li>)}</ul>}
+            </button>
+            <TraceActions id={id} trace={item.id} open={open}/>
+          </li>)}</ul>}
         <Pager page={page} total={history.data.total} change={setPage}/>
       </>}
     {selected === 'new' ? open && <TraceForm id={id} close={close} saved={masked => {
