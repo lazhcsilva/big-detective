@@ -63,6 +63,38 @@ Contagens inválidas, pai com lacunas e marcadores repetidos ou fora da posiçã
 
 Os [testes da etapa 2.6](../backend/src/test/java/br/com/bugdetective/stacktrace/domain/parser/AdvancedStackTraceParserTest.java) comparam o manifesto completo em LF, CRLF e CR. A interpretação continua local, sem alterações na API ou na interface.
 
+## Classificação de frames • etapa 2.7
+
+A classificação ocorre após a interpretação. O [classificador](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/classification/StackFrameClassifier.java) preserva a ordem de leitura, os frames repetidos, a linha do cabeçalho e o vínculo com o frame original. Cada ClassifiedFrame informa category, rule e matchedPrefix. O prefixo é nulo para nomes gerados e origens desconhecidas. As regras são heurísticas e não comprovam acesso ou correspondência com o código-fonte.
+
+### Pacotes de cada projeto
+
+A configuração é opcional. Para testar no IntelliJ, adicione aos argumentos de programa as propriedades abaixo, substituindo o UUID fictício pelo ID do projeto. Mantenha os argumentos existentes. A chave usa o ID do projeto, não o da versão ou da investigação.
+
+```text
+--bugdetective.classification.projects.12345678-1234-1234-1234-123456789abc[0]=com.loja
+--bugdetective.classification.projects.12345678-1234-1234-1234-123456789abc[1]=br.erp
+```
+
+Reinicie o backend para carregar alterações. Prefixos vazios, com segmentos ausentes, caminhos ou curingas impedem a inicialização. Sem configuração, apenas as regras internas se aplicam. Não registre nomes de pacotes privados no repositório. Não há leitura de diretórios, alteração do cadastro, rota HTTP ou filtro visual nesta etapa.
+
+### Ordem das regras
+
+1. GENERATED tem precedência para padrões de nomes CGLIB, $Proxy seguido de dígitos e classes com sufixo $$Lambda$ numérico. Um método lambda$salvar$0 por si só preserva a categoria da classe.
+2. JDK usa os prefixos reservados no classificador, incluindo java, jdk e pacotes selecionados de javax. Não se presume que todo javax pertença ao JDK.
+3. O prefixo mais específico decide entre APPLICATION, FRAMEWORK e LIBRARY. Em empate, prevalece a regra interna. Por exemplo, org não sobrepõe org.springframework. Pacotes são sensíveis a maiúsculas e exigem limites de segmento. com.loja inclui com.loja.erp e exclui com.lojas.
+4. UNKNOWN com NO_MATCH preserva os demais casos. A lista de frameworks e bibliotecas é deliberadamente limitada.
+
+### Uso no backend
+
+```java
+var classifier = projectFrameClassifiers.forProject(projectId);
+var all = classifier.classify(analysis);
+var application = classifier.filter(analysis, FrameCategory.APPLICATION);
+```
+
+As listas são imutáveis. A análise original permanece independente das regras do projeto. O [teste do classificador](../backend/src/test/java/br/com/bugdetective/stacktrace/StackFrameClassifierTest.java) demonstra a integração com o parser e a configuração local por UUID.
+
 ## Processamento sequencial
 
 Percorrer uma vez as linhas, preservando a indentação antes de identificar o conteúdo. Uma tabulação vale quatro espaços para comparar níveis. Usar padrões ancorados por linha e pilha iterativa de contextos. Antes de reconhecer texto livre, testar nesta ordem:
