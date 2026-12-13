@@ -61,7 +61,7 @@ function CaseDetails({ id, notify }: { id: string, notify: (message: string, arc
     {action && action !== 'edit' && <Dialog title={verbs[action] + '?'} busy={mutation.isPending} close={close}>
       <form onSubmit={e => { e.preventDefault(); mutation.mutate(action) }}>
         <p>{action === 'archive' ? 'O caso e os anexos serão preservados no banco e deixarão de aparecer nas consultas.'
-          : action === 'IN_PROGRESS' ? 'O caso passará para Em andamento. A análise automática ainda não está disponível.'
+          : action === 'IN_PROGRESS' ? 'O caso passará para Em andamento. Você pode interpretar os anexos na seção Stack traces.'
           : 'Este caso ficará encerrado, sem reabertura, edição ou novos anexos.'}</p>
         <Failure error={mutation.error}/>
         <Actions close={close} busy={mutation.isPending} danger={action === 'archive' || action === 'CANCELLED'} label="Confirmar"/>

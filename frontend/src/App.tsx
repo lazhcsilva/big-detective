@@ -1,3 +1,4 @@
+import { AnalysisPage } from './features/analysis/AnalysisPage'
 import { Projects } from './features/projects/Projects'
 import { Dashboard } from './pages/Dashboard'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
@@ -13,6 +14,7 @@ export function App() {
           <Route index element={<Home />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="projetos/:id?" element={<Projects />} />
+          <Route path="investigacoes/:id/anexos/:trace/analises/:analysis" element={<AnalysisPage />} />
           <Route path="investigacoes/:id?" element={<Investigations />} />
           <Route path="*" element={<><h1>Página não encontrada</h1><Link className="accent" to="/">Voltar ao início</Link></>} />
         </Route>

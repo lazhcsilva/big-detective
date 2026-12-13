@@ -1,4 +1,5 @@
 """Validação local com banco, sessão de navegador e projeto descartáveis."""
+import argparse
 import os
 import secrets
 import shutil
@@ -8,6 +9,10 @@ import time
 import urllib.request
 from pathlib import Path
 
+args = argparse.ArgumentParser()
+args.add_argument('--analysis', action='store_true', help='Validar o fluxo da etapa 2.11')
+analysis = args.parse_args().analysis
+script = 'analysis-ui.mjs' if analysis else 'phase-one.mjs'
 root = Path(__file__).resolve().parents[1]
 jars = [p for p in (root / 'backend/build/libs').glob('*.jar') if not p.name.endswith('-plain.jar')]
 if len(jars) != 1 or not (root / 'frontend/dist/index.html').exists():
@@ -19,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
     fixture.mkdir()
     sp.run(['npm', 'install', '--prefix', tmp, '--ignore-scripts', '--no-audit', '--no-fund',
             'playwright-core@1.56.1'], check=True)
-    shutil.copy(root / 'scripts/phase-one.mjs', work)
+    shutil.copy(root / 'scripts' / script, work)
     password = secrets.token_hex(24)
     container = sp.check_output([
         'docker', 'run', '--rm', '-d', '-p', '127.0.0.1::5432',
@@ -38,8 +43,16 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
         env = {k: os.environ[k] for k in ('PATH', 'HOME', 'JAVA_HOME', 'LANG') if k in os.environ}
         env.update(DB_URL=f'jdbc:postgresql://127.0.0.1:{port}/bug_detective',
                    DB_PASSWORD=password, BUG_DETECTIVE_SOURCE_ROOT=str(fixture))
+        options = []
+        if analysis:
+            sp.run(['git', 'clone', '--local', '--no-hardlinks', '--no-checkout', str(root), str(fixture)], check=True)
+            revision = sp.check_output(['git', '-C', str(fixture), 'rev-parse', 'HEAD'], text=True).strip()
+            project = '11111111-1111-4111-8111-111111111111'
+            version = '22222222-2222-4222-8222-222222222222'
+            case = '33333333-3333-4333-8333-333333333333'
+            options.append(f'--bugdetective.classification.projects.{project}[0]=br.com.bugdetective')
         with (work / 'api.log').open('w') as log:
-            api = sp.Popen(['java', '-jar', jars[0], '--server.port=0'], cwd=work,
+            api = sp.Popen(['java', '-jar', jars[0], '--server.port=0', *options], cwd=work,
                            env=env, stdout=log, stderr=sp.STDOUT)
         for _ in range(120):
             logs = (work / 'api.log').read_text()
@@ -54,7 +67,15 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
         origin = 'http://127.0.0.1:' + str(int(http))
         with urllib.request.urlopen(origin + '/actuator/health', timeout=5) as response:
             assert response.status == 200
-        sp.run(['node', work / 'phase-one.mjs', origin, fixture, root / 'frontend'],
+        if analysis:
+            sp.run(['docker', 'exec', '-i', container, 'psql', '-v', 'ON_ERROR_STOP=1',
+                    '-U', 'bug_detective', '-v', f'path={fixture}'], check=True, text=True, input=f"""
+                INSERT INTO project(id, name, source_path) VALUES ('{project}', 'Projeto local', :'path');
+                INSERT INTO project_version(id, project_id, revision) VALUES ('{version}', '{project}', '{revision}');
+                INSERT INTO investigation(id, project_version_id, title, description)
+                    VALUES ('{case}', '{version}', 'Falha de inicialização', 'Teste de integração');
+            """)
+        sp.run(['node', work / script, origin, fixture, root / 'frontend'],
                cwd=work, check=True, timeout=150)
     finally:
         if api and api.poll() is None:

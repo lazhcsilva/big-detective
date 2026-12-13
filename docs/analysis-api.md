@@ -61,3 +61,7 @@ O [classificador](stack-trace-interpreter.md) exige prefixos de pacote configura
 | 422 | Nova análise bloqueada pelo estado do projeto ou da investigação, ou fonte indisponível |
 
 Erros tratados pela aplicação seguem ProblemDetail. Uma rejeição antes do controller pelo Spring Security pode não ter corpo. Consulte também o [contrato de persistência](analysis-persistence.md).
+
+### Busca de frames na interface • etapa 2.11
+
+GET /{analysisId}/frames também aceita dois parâmetros opcionais. O parâmetro q busca um trecho de classe qualificada e método, sem distinguir maiúsculas de minúsculas, com até 160 caracteres. hideFrameworks=true exclui a categoria FRAMEWORK. O servidor combina essas condições com os filtros anteriores antes de paginar. O id continua sendo o ordinal do frame na análise completa.

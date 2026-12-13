@@ -40,3 +40,5 @@ Consulte também o [histórico das interpretações da etapa 2.9](analysis-persi
 ## API REST
 
 Consulte as [operações de interpretação, histórico, filtros e leitura de código](analysis-api.md).
+
+A [interface de análises da etapa 2.11](analysis-ui.md) integra a interpretação aos detalhes da investigação.
