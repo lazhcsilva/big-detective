@@ -124,3 +124,7 @@ Os testes exercitam os limites e entradas acima deles. O controle de tamanho do 
 - omitted-frames produz a sequência 6, 3, 4 na segunda exceção. invalid-count não expande nada.
 - native-method extrai java.base e NATIVE. unknown-source preserva Outer$1 e UNKNOWN. spring-proxy mantém Pedido.java sem linha. lambda-expression preserva os três nomes de método.
 - Nos demais casos, comparar exatamente os avisos, linhas e estados do manifesto. Repetir os casos com LF e CRLF. A partir de 2.3, implementar testes parametrizados por comportamento e evitar usar o parser para gerar as expectativas.
+
+## Referências ao código-fonte
+
+Consulte o [guia de relevância e leitura de fontes da etapa 2.8](source-resolution.md).
