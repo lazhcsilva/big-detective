@@ -1,0 +1,17 @@
+{
+  "simple-exception.txt": {"status":"COMPLETE","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[]},
+  "nested-exception.txt": {"status":"COMPLETE","headers":[1,3],"relations":[[3,1,"CAUSE"]],"explicitFrames":[2,4],"expandedFrom":[],"warnings":[]},
+  "multiple-causes.txt": {"status":"COMPLETE","headers":[1,3,4],"relations":[[3,1,"CAUSE"],[4,3,"CAUSE"]],"explicitFrames":[2,6],"expandedFrom":[],"warnings":[]},
+  "suppressed-exception.txt": {"status":"COMPLETE","headers":[1,3,5,7],"relations":[[3,1,"SUPPRESSED"],[5,3,"CAUSE"],[7,1,"CAUSE"]],"explicitFrames":[2,4,6,8],"expandedFrom":[],"warnings":[]},
+  "omitted-frames.txt": {"status":"COMPLETE","headers":[1,5],"relations":[[5,1,"CAUSE"]],"explicitFrames":[2,3,4,6],"expandedFrom":[3,4],"warnings":[]},
+  "native-method.txt": {"status":"COMPLETE","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[]},
+  "unknown-source.txt": {"status":"COMPLETE","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[]},
+  "lambda-expression.txt": {"status":"COMPLETE","headers":[1],"relations":[],"explicitFrames":[2,3,4],"expandedFrom":[],"warnings":[]},
+  "spring-proxy.txt": {"status":"COMPLETE","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[]},
+  "truncated-stacktrace.txt": {"status":"PARTIAL","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[["MALFORMED_FRAME",3]]},
+  "redacted-stacktrace.txt": {"status":"PARTIAL","headers":[1],"relations":[],"explicitFrames":[3],"expandedFrom":[],"warnings":[["MASKED_LINE",2]]},
+  "invalid-stacktrace.txt": {"status":"UNRECOGNIZED","headers":[],"relations":[],"explicitFrames":[],"expandedFrom":[],"warnings":[["NO_EXCEPTION",1]]},
+  "invalid-count.txt": {"status":"PARTIAL","headers":[1,3],"relations":[[3,1,"CAUSE"]],"explicitFrames":[2],"expandedFrom":[],"warnings":[["INVALID_OMISSION",4]]},
+  "circular-reference.txt": {"status":"PARTIAL","headers":[1],"relations":[],"explicitFrames":[2],"expandedFrom":[],"warnings":[["CIRCULAR_REFERENCE",3]]},
+  "logs.txt": {"status":"PARTIAL","headers":[2],"relations":[],"explicitFrames":[3],"expandedFrom":[],"warnings":[["UNRECOGNIZED_LINE",1]]}
+}

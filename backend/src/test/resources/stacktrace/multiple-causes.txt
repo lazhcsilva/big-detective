@@ -1,0 +1,6 @@
+org.springframework.beans.factory.BeanCreationException: Inicialização
+    at exemplo.App.start(App.java:9)
+Caused by: org.flywaydb.core.internal.exception.FlywaySqlException: Conexão
+Caused by: org.postgresql.util.PSQLException: Autenticação recusada
+SQL State  : 28P01
+    at exemplo.Conexao.abrir(Conexao.java:23)

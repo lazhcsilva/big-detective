@@ -1,0 +1,2 @@
+exemplo.Falha
+    at exemplo.Pedido$$SpringCGLIB$$0.salvar(Pedido.java)

@@ -1,0 +1,4 @@
+java.lang.RuntimeException
+	at exemplo.App.lambda$main$0(App.java:12)
+	at exemplo.App$Task.<init>(App.java:7)
+	at exemplo.App.<clinit>(App.java:3)

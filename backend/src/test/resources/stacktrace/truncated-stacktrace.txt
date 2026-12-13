@@ -1,0 +1,3 @@
+java.lang.RuntimeException
+    at exemplo.App.run(App.java:8)
+    at exemplo.Controller
