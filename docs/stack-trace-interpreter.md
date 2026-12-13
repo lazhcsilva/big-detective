@@ -1,6 +1,6 @@
 # Interpretador Java • especificação 2.1
 
-Domínio implementado na etapa 2.2. As regras de processamento orientam as etapas 2.3 a 2.6. Ainda não há parser executável. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3. A interpretação completa continua prevista para as próximas etapas. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
 
 ## Fronteiras
 
@@ -24,6 +24,16 @@ Os [records de domínio](../backend/src/main/java/br/com/bugdetective/stacktrace
 - ParsedException.simpleName() deriva o nome simples. parentLine identifica o cabeçalho pai. A lista segue a ordem física, com supressões antes da causa do mesmo pai.
 - StackFrame.traceLine identifica a linha explícita original. Em reconstruct(position, marker), markerLine aponta para a abreviação atual. A análise valida o sufixo contra o pai imediato. SourceReference representa arquivo e linha Java informados, sem garantir que o arquivo existe.
 - FrameCategory e FrameRelevance reservam o vocabulário das etapas 2.7 e 2.8. Um frame recém-interpretado ainda não recebe classificação ou prioridade.
+
+## Cabeçalhos implementados na 2.3
+
+[JavaExceptionParser](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/parser/JavaExceptionParser.java) recebe uma lista de linhas do texto tratado e um índice válido iniciado em zero. O chamador pode usar `content.lines().toList()` para separar LF, CRLF e CR. O parser não acessa arquivos ou serviços.
+
+`parseAt(lines, index)` retorna um Optional de Header. O cabeçalho informa a linha física a partir de 1, quantidade de linhas consumidas, relação indicada pelo prefixo, tipo qualificado, nome simples e mensagem. Sem separador nem continuação, a mensagem é null. Com dois-pontos sem conteúdo, é vazia. O chamador avança por `lineCount()` quando há correspondência. Caso contrário, deve verificar a linha com as demais regras.
+
+Uma linha em branco, máscara, frame, marcador, novo cabeçalho ou log reconhecido encerra a mensagem sem consumir a linha. Logs são reconhecidos por níveis convencionais em maiúsculas ou horários e datas em formatos usuais. Outros textos podem ser ambíguos. Um identificador qualificado como `exemplo.Falha` é um candidato sintático, sem verificar a hierarquia Java.
+
+O leitor não processa linhas acima de 16.384 unidades UTF-16. O coordenador futuro precisa verificar esse limite antes de despachar cada linha e emitir LIMIT_REACHED. A atribuição de pai e profundidade, os frames e os avisos pertencem às próximas etapas.
 
 ## Processamento sequencial
 
