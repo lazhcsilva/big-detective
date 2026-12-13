@@ -1,0 +1,2 @@
+java.lang.IllegalStateException: Pedido: inválido
+    at exemplo.Pedido.finalizar(Pedido.java:87)

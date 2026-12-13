@@ -1,0 +1,8 @@
+java.lang.RuntimeException: Principal
+    at exemplo.App.main(App.java:7)
+    Suppressed: java.io.IOException: Fechamento
+        at exemplo.Arquivo.close(Arquivo.java:8)
+    Caused by: exemplo.Falha: Leitura
+        at exemplo.Arquivo.ler(Arquivo.java:4)
+Caused by: java.lang.IllegalStateException
+    at exemplo.App.run(App.java:3)

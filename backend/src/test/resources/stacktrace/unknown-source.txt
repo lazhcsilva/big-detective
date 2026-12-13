@@ -1,0 +1,2 @@
+java.lang.AssertionError
+    at exemplo.Outer$1.run(Unknown Source)

@@ -1,0 +1,4 @@
+exemplo.Falha
+    at exemplo.App.run(App.java:8)
+Caused by: exemplo.Erro
+    ... 999999999999999999999 more

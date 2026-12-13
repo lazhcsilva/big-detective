@@ -1,0 +1,3 @@
+exemplo.Falha
+    at exemplo.App.run(App.java:8)
+Caused by: [CIRCULAR REFERENCE: exemplo.Falha]

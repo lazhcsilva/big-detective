@@ -30,3 +30,7 @@ A API é local e não exige login. Só anexe material autorizado. Não exponha o
 O servidor lê até 262145 bytes para detectar conteúdo acima de 256 KiB (413). Texto vazio, apenas espaços, NUL, UTF-8 inválido e cabeçalho de chave privada retornam 422. Tipo de mídia incompatível retorna 415 e ausência de CSRF na escrita retorna 403.
 
 Somente CREATED e IN_PROGRESS em projeto ativo aceitam anexos. Investigações encerradas e projetos arquivados permitem consulta, com 422 para nova gravação. Arquivar a investigação preserva os registros e bloqueia seu acesso (404). Um anexo consultado por outra investigação também retorna 404.
+
+## Interpretação planejada
+
+A [especificação da etapa 2.1](stack-trace-interpreter.md) define o resultado esperado e os exemplos para os testes do interpretador Java.

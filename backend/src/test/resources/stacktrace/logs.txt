@@ -1,0 +1,3 @@
+INFO serviço iniciado
+java.lang.IllegalStateException: Falha
+    at exemplo.App.run(App.java:1)

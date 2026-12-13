@@ -1,0 +1,47 @@
+# Interpretador Java • especificação 2.1
+
+Contrato proposto para 2.2 a 2.6. Ainda não há parser executável. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+
+## Fronteiras
+
+1. A aplicação obtém o anexo por `StackTraceService.get(investigationId, id)`, que verifica a investigação e busca o par de IDs. A futura ação de análise exige também permissão de escrita, conforme os estados da Fase 1. O GET existente continua sem efeitos colaterais.
+2. O futuro `JavaStackTraceParser.parse(content)` recebe somente o texto persistido por `StackTrace.capture`. Não altera o anexo, não tenta reverter máscaras e não usa Spring, relógio, rede, arquivos ou banco. Nunca registrar conteúdo, mensagens ou trechos em logs, erros ou toString.
+3. A aplicação associa o resultado ao anexo, revisão, regras e versão do parser. Classificação (2.7), leitura autorizada (2.8), persistência (2.9), HTTP (2.10) e interface (2.11) ficam fora do parser. Não inferir a causa raiz do bug nem interpretar SQL State como campo próprio.
+
+## Saída e invariantes
+
+- StackTraceAnalysis contém estado, exceções em ordem de leitura e avisos ordenados por linha e ocorrência. Mesma entrada e versão produzem o mesmo resultado. Nenhum UUID aleatório no parser.
+- ParsedException contém linha do cabeçalho como identificador local, linha do pai ou null, relação ROOT, CAUSE ou SUPPRESSED, profundidade (raiz zero), nome qualificado, nome simples, mensagem opcional e frames ordenados. A causa mais profunda segue apenas CAUSE a partir da raiz. Não atravessa SUPPRESSED.
+- StackFrame contém posição por exceção (a partir de 1), linha física do anexo, módulo opcional, classe qualificada, método, arquivo e linha Java opcionais, tipo SOURCE, NATIVE ou UNKNOWN e origem EXPLICIT ou RECONSTRUCTED. Para reconstruções guardar também a linha do marcador e o vínculo com o frame original. Contar frames explícitos e reconstruídos separadamente.
+- ParsingWarning contém código e linha física, sem reproduzir texto. COMPLETE indica estrutura reconhecida sem avisos, mesmo com Unknown Source ou sem mensagem. PARTIAL requer ao menos uma exceção e um aviso. UNRECOGNIZED indica ausência de cabeçalho válido, sem frames inventados, com NO_EXCEPTION na linha 1 em vez de avisos por linha. Uma falha interna é erro de execução.
+- Posições físicas começam em 1, inclusive linhas vazias. Aceitar LF, CRLF e CR sem contar CRLF duas vezes. Campos ausentes usam null. Preservar a ordem, sem eliminar chamadas repetidas.
+
+## Processamento sequencial
+
+Percorrer uma vez as linhas, preservando a indentação antes de identificar o conteúdo. Uma tabulação vale quatro espaços para comparar níveis. Usar padrões ancorados por linha e pilha iterativa de contextos. Antes de reconhecer texto livre, testar nesta ordem:
+
+1. Ignorar linhas vazias para a estrutura. Uma linha isolada *** gera MASKED_LINE e nunca integra uma mensagem. Não expor o texto pré-mascaramento.
+2. Detectar [CIRCULAR REFERENCE: ...] também após marcadores. Emitir CIRCULAR_REFERENCE sem seguir o vínculo.
+3. Reconhecer Suppressed: e Caused by: antes de um cabeçalho Java. A primeira exceção principal admite o prefixo Exception in thread "nome" e um tipo qualificado por pontos ou um tipo simples terminado em Exception, Error ou Throwable. Aceitar identificadores Java e $. Separar a mensagem no primeiro dois-pontos após o tipo e remover um espaço separador. Sem separador, mensagem null. Preservar os outros dois-pontos. Anexar continuações textuais antes do primeiro frame com LF, exceto marcadores, logs reconhecíveis e novos cabeçalhos. Fora desse contexto, gerar UNRECOGNIZED_LINE. Uma segunda raiz gera MULTIPLE_ROOTS e encerra a leitura antes dela.
+4. A raiz define a indentação base. Suppressed abre um filho do contexto ativo mais próximo com indentação menor. Caused by abre um filho do último contexto de mesma indentação, após fechar contextos mais internos. Isso permite causas sucessivas e o retorno de uma supressão à cadeia principal. Uma relação sem pai compatível gera INVALID_RELATION. Não mudar o contexto por suposição.
+5. Reconhecer at seguido de [módulo/]classe.método(local). Separar no último ponto antes dos parênteses. Preservar $, lambdas, proxies, <init> e <clinit>. Local pode ser arquivo, arquivo:linha positiva até Integer.MAX_VALUE, Native Method ou Unknown Source. Nos dois últimos casos arquivo e linha são null. Um frame truncado ou inválido gera MALFORMED_FRAME. Um frame sem contexto não cria uma raiz.
+6. Para ... N more, consultar os últimos N frames já resolvidos do pai imediato, na mesma ordem. Aceitar uma única abreviação terminal por exceção filha. Validar dígitos e limites antes da conversão e alocação. Se N não for positivo, exceder o total ou o sufixo estiver incerto, manter o marcador pendente com INVALID_OMISSION, sem expansão parcial. Uma lacuna mascarada ou frame inválido na lista do pai impede reconstrução segura. Referenciar os frames existentes sem copiar textos.
+7. Demais linhas geram UNRECOGNIZED_LINE. Conservar o que foi identificado. Não descartar o anexo em caso de resultado parcial.
+
+## Limites iniciais para validação em 2.12
+
+O upload já limita a entrada a 256 KiB UTF-8. Para a interpretação, propor até 16.384 caracteres UTF-16 por linha, 256 exceções, 64 níveis incluindo a raiz, 8.192 frames somando reconstruções e 100 avisos incluindo o terminal. Se exceder um limite, parar antes do item excedente e emitir LIMIT_REACHED na linha correspondente (reservar a última vaga de aviso). Sem raiz, manter UNRECOGNIZED com LIMIT_REACHED nesse caso. Não truncar campos silenciosamente. Medir custo antes de ajustar esses valores.
+
+Em 2.6, gerar casos no limite e uma unidade acima para cada contador, com processamento iterativo. Variar finais de linha, profundidade, contagens e entradas malformadas. Manter o limite do upload e suas rejeições na camada existente.
+
+## Oráculo dos exemplos
+
+[expected.json](../backend/src/test/resources/stacktrace/expected.json) relaciona cada arquivo ao estado, às linhas de cabeçalhos e de frames explícitos e aos avisos esperados. Cada relação usa a linha do filho, a do pai e o tipo. A primeira exceção é a raiz. A expansão indica linhas originais em ordem. São projeções para testes, não o contrato HTTP.
+
+- simple-exception preserva “Pedido: inválido” e distingue a linha física 2 da linha Java 87.
+- nested-exception ignora o prefixo da thread para extrair exemplo.Falha. A segunda mensagem é null.
+- multiple-causes mantém “Autenticação recusada” e a linha seguinte na mesma mensagem. A causa mais profunda registrada é PSQLException.
+- suppressed-exception termina a cadeia principal na linha 7. A causa na linha 5 pertence à supressão da linha 3.
+- omitted-frames produz a sequência 6, 3, 4 na segunda exceção. invalid-count não expande nada.
+- native-method extrai java.base e NATIVE. unknown-source preserva Outer$1 e UNKNOWN. spring-proxy mantém Pedido.java sem linha. lambda-expression preserva os três nomes de método.
+- Nos demais casos, comparar exatamente os avisos, linhas e estados do manifesto. Repetir os casos com LF e CRLF. A partir de 2.3, implementar testes parametrizados por comportamento e evitar usar o parser para gerar as expectativas.

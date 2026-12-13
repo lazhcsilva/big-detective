@@ -1,0 +1,4 @@
+Exception in thread "main" exemplo.Falha: Pedido
+    at exemplo.Pedido.salvar(Pedido.java:30)
+Caused by: java.lang.NullPointerException
+    at exemplo.Item.validar(Item.java:42)

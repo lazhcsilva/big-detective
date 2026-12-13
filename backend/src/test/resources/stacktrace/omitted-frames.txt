@@ -1,0 +1,7 @@
+exemplo.Falha
+    at exemplo.Pedido.salvar(Pedido.java:87)
+    at exemplo.App.run(App.java:10)
+    at exemplo.App.main(App.java:5)
+Caused by: exemplo.ItemException
+    at exemplo.Item.validar(Item.java:42)
+    ... 2 more
