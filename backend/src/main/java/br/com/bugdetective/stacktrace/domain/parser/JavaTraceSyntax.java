@@ -9,6 +9,10 @@ final class JavaTraceSyntax {
     static final int MAX_LINE_LENGTH = 16_384;
     static final Pattern FRAME_PREFIX = Pattern.compile("at(?:\\h|$)");
 
+    static boolean isCauseMarker(String line) {
+        return line.startsWith("Caused by:") || line.stripTrailing().equals("Caused by");
+    }
+
     // Percurso iterativo evita recursão da regex em nomes com muitos segmentos.
     static boolean isJavaName(String name) {
         boolean start = true;
