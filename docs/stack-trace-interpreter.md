@@ -1,6 +1,6 @@
 # Interpretador Java • especificação 2.1
 
-Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3. A interpretação completa continua prevista para as próximas etapas. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
+Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de frames na 2.4. A interpretação completa continua prevista para as próximas etapas. Consulte o [contrato do anexo](stack-traces.md) e os [15 exemplos sintéticos](../backend/src/test/resources/stacktrace/).
 
 ## Fronteiras
 
@@ -33,7 +33,17 @@ Os [records de domínio](../backend/src/main/java/br/com/bugdetective/stacktrace
 
 Uma linha em branco, máscara, frame, marcador, novo cabeçalho ou log reconhecido encerra a mensagem sem consumir a linha. Logs são reconhecidos por níveis convencionais em maiúsculas ou horários e datas em formatos usuais. Outros textos podem ser ambíguos. Um identificador qualificado como `exemplo.Falha` é um candidato sintático, sem verificar a hierarquia Java.
 
-O leitor não processa linhas acima de 16.384 unidades UTF-16. O coordenador futuro precisa verificar esse limite antes de despachar cada linha e emitir LIMIT_REACHED. A atribuição de pai e profundidade, os frames e os avisos pertencem às próximas etapas.
+O leitor não processa linhas acima de 16.384 unidades UTF-16. O coordenador futuro precisa verificar esse limite antes de despachar cada linha e emitir LIMIT_REACHED. A atribuição de pai e profundidade e a emissão dos avisos pertencem às próximas etapas.
+
+## Frames explícitos implementados na 2.4
+
+[JavaStackFrameParser](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/parser/JavaStackFrameParser.java) lê uma linha por vez. Em `parse(line, traceLine, position)`, o chamador informa a linha física do anexo e a posição dentro da exceção, ambas iniciadas em 1. O resultado é um Optional de StackFrame com origem EXPLICIT.
+
+Por exemplo, para `at br.com.loja.Pedido.salvar(Pedido.java:87)` na linha física 12, terceira chamada da exceção, o frame tem traceLine 12, position 3 e source.lineNumber 87. className() preserva br.com.loja.Pedido, simpleClassName() retorna Pedido e packageName() retorna br.com.loja ou null quando não há pacote.
+
+O prefixo opcional de módulo mantém a versão quando presente, como java.base@21.0.1. Os nomes de classes internas, lambdas e proxies ficam intactos. Um arquivo sem número mantém lineNumber null. Native Method e Unknown Source têm localizações distintas e source null. A leitura aceita nomes de arquivos sem espaços ou separadores de caminho. Não consulta o sistema de arquivos.
+
+O coordenador deve verificar o limite de linha antes da classificação. Dentro do limite, `isFrameLine(line)` identifica o prefixo at. Se o prefixo existe e parse retorna vazio, o coordenador poderá emitir MALFORMED_FRAME. As demais linhas seguem para as outras regras. As abreviações e a associação com exceções serão tratadas separadamente.
 
 ## Processamento sequencial
 
