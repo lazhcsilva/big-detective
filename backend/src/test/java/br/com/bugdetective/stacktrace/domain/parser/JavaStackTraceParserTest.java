@@ -105,8 +105,8 @@ class JavaStackTraceParserTest {
     @Test
     void doesNotPromoteSuppressedCauses() throws IOException {
         var result = parser.parse(fixture("suppressed-exception"));
-        assertThat(result.status()).isEqualTo(AnalysisStatus.PARTIAL);
-        assertThat(result.exceptions()).extracting(ParsedException::headerLine).containsExactly(1, 7);
+        assertThat(result.status()).isEqualTo(AnalysisStatus.COMPLETE);
+        assertThat(result.exceptions()).extracting(ParsedException::headerLine).containsExactly(1, 3, 5, 7);
         assertThat(result.exceptions().getFirst().frames()).extracting(StackFrame::traceLine).containsExactly(2);
         assertThat(result.deepestCause().orElseThrow().frames()).extracting(StackFrame::traceLine).containsExactly(8);
     }

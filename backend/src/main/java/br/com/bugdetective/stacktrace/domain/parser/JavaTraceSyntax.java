@@ -13,6 +13,10 @@ final class JavaTraceSyntax {
         return line.startsWith("Caused by:") || line.stripTrailing().equals("Caused by");
     }
 
+    static boolean isSuppressedMarker(String line) {
+        return line.startsWith("Suppressed:") || line.stripTrailing().equals("Suppressed");
+    }
+
     // Percurso iterativo evita recursão da regex em nomes com muitos segmentos.
     static boolean isJavaName(String name) {
         boolean start = true;
