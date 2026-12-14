@@ -140,3 +140,11 @@ O marcador de IDE `N hidden frames` ou `1 hidden frame` gera HIDDEN_FRAMES com c
 O formato em inglês da visão Debug usa `Tipo.metodo(argumentos) line: N`. A assinatura permanece no original. O parser aceita números positivos até 2147483647, `not available` e `not available [native method]`. Em `Filha(Base).executar() line: 7`, Base identifica o tipo que declara o método. A referência de arquivo segue a convenção Tipo.java, usando a classe externa para nomes binários com $. Trata-se de uma inferência, sujeita à verificação de pacote, caminho e revisão Git. Um nome simples não autoriza busca por aproximação.
 
 O rótulo `Thread [main] (Suspended)` não identifica uma exceção. Após o primeiro grupo, outra thread encerra a leitura com MULTIPLE_THREADS. O anexo original permanece inteiro. Os formatos em outros idiomas, rótulos personalizados e deployments do WildFly não fazem parte desta etapa.
+
+## WildFly e JBoss • parser 1.3.0
+
+ServerLog reconhece o formato textual com data e hora opcionais, nível, [logger] e (thread). Ele preserva os números das linhas físicas e normaliza apenas a cópia de leitura. Em mensagens como WFLYEJB0034, o parser procura um tipo Java terminado em Exception, Error ou Throwable após o separador de mensagem. Os códigos de servidor e o contexto ficam disponíveis no original tratado.
+
+Depois do início de uma pilha, uma linha prefixada só continua o evento se pertencer ao mesmo logger e thread e começar com at, Caused by, Suppressed ou reticências. Outro evento interrompe a leitura e gera NEXT_LOG_EVENT na linha correspondente. O resultado é parcial. Essa regra conservadora pode separar mensagens multilinha. Sem prefixo, não há garantia de isolamento entre requisições intercaladas. Prefira um incidente por anexo.
+
+O campo moduleName conserva o identificador sem as barras finais, inclusive a versão em org.jboss.as.ejb3@26.1.3.Final, o slot em org.jboss.logging:main e o subdeployment em deployment.loja.ear.web.war. Em deployment.app.war/jdk.proxy11, mantém ambos os componentes. O prefixo é metadado e não participa da busca de arquivos. A classificação específica Java EE e Jakarta EE fica para 2.11.4.

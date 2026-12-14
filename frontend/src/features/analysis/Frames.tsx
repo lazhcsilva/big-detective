@@ -38,7 +38,8 @@ function FrameRow({ item, original, source, archived }: Pick<Props, 'original' |
       <ChevronDown size={15}/>
     </summary>
     <div className="frame-detail">
-      <code>{item.moduleName && item.moduleName + '/'}{item.className}.{item.methodName}</code>
+      <code>{item.className}.{item.methodName}</code>
+      {item.moduleName && <p>{item.moduleName.startsWith('deployment.') ? 'Deployment' : 'Módulo'} · <code>{item.moduleName}</code></p>}
       <p>Chamada na linha {item.traceLine} · Posição {item.position} · {item.reasons.map(r => reasons[r] ?? r).join(' · ')}</p>
       {item.matchedPrefix && <p>Prefixo correspondente: <code>{item.matchedPrefix}</code></p>}
       {item.relativePath && <p>{item.relativePath}</p>}

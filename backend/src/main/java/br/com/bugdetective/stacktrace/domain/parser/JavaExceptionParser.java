@@ -71,6 +71,11 @@ public final class JavaExceptionParser {
         return match.matches() && isExceptionType(match.group(2));
     }
 
+    static boolean isRoot(String line) {
+        var match = HEADER.matcher(line);
+        return match.matches() && match.group(1) == null && isExceptionType(match.group(2));
+    }
+
     private static boolean isExceptionType(String name) {
         return JavaTraceSyntax.isJavaName(name) && (name.contains(".") || name.endsWith("Exception")
                 || name.endsWith("Error") || name.endsWith("Throwable"));

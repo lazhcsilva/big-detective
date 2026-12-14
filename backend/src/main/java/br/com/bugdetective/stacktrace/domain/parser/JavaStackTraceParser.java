@@ -27,7 +27,8 @@ public final class JavaStackTraceParser {
     private final JavaStackFrameParser frames = new JavaStackFrameParser();
 
     public StackTraceAnalysis parse(String content) {
-        var lines = content.lines().toList();
+        var log = ServerLog.read(content);
+        var lines = log.lines();
         var chain = new Chain();
         for (int i = 0; i < lines.size() && !chain.stopped; i++) {
             String raw = lines.get(i);
@@ -67,6 +68,9 @@ public final class JavaStackTraceParser {
                     chain.gap(Code.UNRECOGNIZED_LINE, number);
                 }
             }
+        }
+        if (!chain.stopped && log.nextEventLine() > 0) {
+            chain.warn(Code.NEXT_LOG_EVENT, log.nextEventLine());
         }
         return chain.finish();
     }
