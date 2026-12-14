@@ -18,6 +18,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -82,6 +83,59 @@ class StackTraceAnalysisApiTest {
         return mvc.perform(post(url).with(csrf())).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.created").value(true)).andExpect(header().string("Cache-Control", "no-store"))
                 .andReturn().getResponse().getHeader("Location");
+    }
+
+    private String legacyAnalysis(String fixture) throws Exception {
+        try (var stream = getClass().getResourceAsStream("/legacy-java/" + fixture + ".txt")) {
+            return create(attach(new String(java.util.Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8)));
+        }
+    }
+
+    @Test
+    void legacyJava8FacesRetainsOnlyBusinessCallAfterFiltering() throws Exception {
+        String detail = legacyAnalysis("java8-jsf");
+        mvc.perform(get(detail)).andExpect(jsonPath("$.summary.status").value("COMPLETE"))
+                .andExpect(jsonPath("$.deepestCauseLine").value(6))
+                .andExpect(jsonPath("$.summary.frameCount").value(9));
+        mvc.perform(get(detail + "/frames?category=APPLICATION")).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(5))
+                .andExpect(jsonPath("$.items[0].traceLine").value(7));
+        mvc.perform(get(detail + "/frames?hideFrameworks=true")).andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.items[1].location").value("NATIVE"))
+                .andExpect(jsonPath("$.items[2].category").value("JDK"));
+    }
+
+    @Test
+    void legacyEjbTransactionPreservesCausesProxiesAndReconstructedFrames() throws Exception {
+        String detail = legacyAnalysis("ejb-hibernate");
+        mvc.perform(get(detail)).andExpect(jsonPath("$.summary.status").value("COMPLETE"))
+                .andExpect(jsonPath("$.summary.exceptionCount").value(4))
+                .andExpect(jsonPath("$.deepestCauseLine").value(12))
+                .andExpect(jsonPath("$.exceptions[3].qualifiedName").value("java.sql.SQLIntegrityConstraintViolationException"));
+        mvc.perform(get(detail + "/frames?category=GENERATED")).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].rule").value("WELD_PROXY"));
+        mvc.perform(get(detail + "/frames?headerLine=12")).andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.items[1].moduleName").value("deployment.loja.ear.dados.jar"))
+                .andExpect(jsonPath("$.items[1].origin").value("RECONSTRUCTED"))
+                .andExpect(jsonPath("$.items[1].markerLine").value(14))
+                .andExpect(jsonPath("$.items[1].traceLine").value(10))
+                .andExpect(jsonPath("$.items[2].traceLine").value(3));
+    }
+
+    @Test
+    void legacyLongEclipseStackKeepsPhysicalLinesAndStopsAtNextThread() throws Exception {
+        String detail = create(attach("Thread [worker-1] (Suspended)\r\n"
+                + "org.jboss.invocation.InterceptorContext.proceed() line: 72\r\n".repeat(1000)
+                + "com.loja.PedidoDAO.inserir(Pedido) line: 3\r\n"
+                + "Thread [worker-2] (Suspended)\r\ncom.loja.Outra.executar() line: 1"));
+        mvc.perform(get(detail)).andExpect(jsonPath("$.summary.status").value("PARTIAL"))
+                .andExpect(jsonPath("$.summary.exceptionCount").value(0))
+                .andExpect(jsonPath("$.warnings[1].code").value("MULTIPLE_THREADS"))
+                .andExpect(jsonPath("$.warnings[1].traceLine").value(1003));
+        mvc.perform(get(detail + "/frames?page=10&size=100")).andExpect(jsonPath("$.total").value(1001))
+                .andExpect(jsonPath("$.items[0].traceLine").value(1002));
+        mvc.perform(get(detail + "/frames?hideFrameworks=true")).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(1001));
     }
 
     @Test

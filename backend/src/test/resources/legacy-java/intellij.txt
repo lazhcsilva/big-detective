@@ -1,0 +1,5 @@
+at com.loja.PedidoDAO.inserir(PedidoDAO.java:3)
+12 hidden frames
+at com.loja.PedidoService.salvar(PedidoService.java)
+at com.loja.PedidoBean.confirmar(PedidoBean.java:999)
+at com.loja.PedidoBean.confirmar(PedidoBean.java:3)

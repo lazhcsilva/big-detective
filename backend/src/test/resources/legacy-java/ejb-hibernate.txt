@@ -1,0 +1,14 @@
+2026-01-10 14:03:22,161 ERROR [org.jboss.as.ejb3.invocation] (default task-1) WFLYEJB0034: Invocation failed: javax.ejb.EJBTransactionRolledbackException: Transação revertida
+    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.as.ejb3.tx.CMTTxInterceptor.processInvocation(CMTTxInterceptor.java:142)
+    at deployment.loja.ear.web.war//com.loja.PedidoBean.confirmar(PedidoBean.java:3)
+Caused by: javax.persistence.PersistenceException: Falha de persistência
+    at deployment.loja.ear.negocio.jar//com.loja.PedidoService.salvar(PedidoService.java:3)
+    at deployment.loja.ear.negocio.jar//com.loja.PedidoService$Proxy$_$$_WeldClientProxy.salvar(Unknown Source)
+    ... 1 more
+Caused by: org.hibernate.exception.ConstraintViolationException: Falha ao gravar
+    at org.hibernate.core@5.3.0.Final//org.hibernate.internal.SessionImpl.flush(SessionImpl.java:901)
+    at deployment.loja.ear.dados.jar//com.loja.PedidoDAO.inserir(PedidoDAO.java:3)
+    ... 1 more
+Caused by: java.sql.SQLIntegrityConstraintViolationException: Restrição de integridade
+    at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:410)
+    ... 2 more
