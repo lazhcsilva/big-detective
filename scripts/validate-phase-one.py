@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
             project = '11111111-1111-4111-8111-111111111111'
             version = '22222222-2222-4222-8222-222222222222'
             case = '33333333-3333-4333-8333-333333333333'
-            options.append(f'--bugdetective.classification.projects.{project}[0]=br.com.bugdetective')
+            options.append(f'--bugdetective.classification.projects.{project}[0]=example.server')
         with (work / 'api.log').open('w') as log:
             api = sp.Popen(['java', '-jar', jars[0], '--server.port=0', *options], cwd=work,
                            env=env, stdout=log, stderr=sp.STDOUT)

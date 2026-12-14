@@ -94,6 +94,12 @@ function Details({ id, notify }: { id: string, notify: (text: string) => void })
         </div>
         <div className="project-info">
           {row.description && <p>{row.description}</p>}
+          <div className="project-packages">
+            <strong>Pacotes da aplicação</strong> · {row.inheritPackages ? 'Padrão do servidor' : 'Configuração do projeto'}
+            <div>{row.applicationPackages.length ? row.applicationPackages.map(pkg => <code key={pkg}>{pkg}</code>)
+              : 'Nenhum pacote configurado'}</div>
+            <small>Reprocesse os anexos anteriores para aplicar mudanças na classificação.</small>
+          </div>
           <dl><div><dt>Diretório local</dt><dd><code>{row.sourcePath || 'Não informado'}</code></dd></div>
             <div><dt>Criado em</dt><dd>{date.format(new Date(row.createdAt))}</dd></div>
             <div><dt>Atualizado em</dt><dd>{date.format(new Date(row.updatedAt))}</dd></div>

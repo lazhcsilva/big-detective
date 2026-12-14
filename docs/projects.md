@@ -72,3 +72,22 @@ Em Projetos, clique em Novo projeto e informe nome e diretório absoluto na máq
 Em Histórico de versões, escolha Nova versão para informar a revisão ou Usar Git para confirmar a leitura do HEAD. Se o projeto não tiver diretório, edite o cadastro antes de usar Git. Uma rejeição mantém o formulário aberto. Consulte os limites e as restrições do modo Git acima.
 
 Arquivar pede confirmação, preserva as versões e retira o projeto da lista ativa. O histórico de investigações permanece visível, somente para leitura. O dashboard consulta os dados atualizados quando aberto novamente.
+
+## Pacotes da aplicação
+
+A migração V6 adiciona a coluna opcional project.application_packages. Projetos existentes herdam os prefixos configurados no servidor para seu UUID. A raiz autorizada e a verificação da revisão Git continuam independentes dos pacotes.
+
+Em **Projetos → Novo projeto** ou **Editar**, digite um prefixo por linha. Por exemplo, `br.com.oldtown.pharma` inclui `br.com.oldtown.pharma.order`. O formulário ignora linhas vazias e duplicatas. Os nomes diferenciam maiúsculas e minúsculas e não admitem curingas, palavras reservadas ou caminhos. Limites de 50 entradas e 255 caracteres por pacote.
+
+### POST e PUT
+
+| Entrada JSON | Efeito |
+| --- | --- |
+| `"applicationPackages": ["br.com.loja", "com.erp"]` | Substitui os prefixos do servidor para o projeto |
+| `"applicationPackages": []` | Desativa os prefixos da aplicação neste projeto |
+| `"inheritPackages": true` | Restaura o padrão do servidor, com precedência sobre a lista |
+| Campos ausentes | Herda na criação e conserva a configuração no PUT |
+
+A resposta traz a lista efetiva em applicationPackages, por ordem decrescente de comprimento, e a origem em inheritPackages. Para migrar uma configuração já herdada, clique em **Copiar para o projeto** e **Salvar alterações** antes de remover os argumentos antigos. Confira a origem nos detalhes.
+
+Novas análises usam a configuração salva sem reiniciar o serviço. Use **Reprocessar** para obter outra análise de um anexo antigo. O histórico mantém os resultados anteriores. A consulta ao código revalida o escopo atual e pode ficar indisponível se o pacote for removido.

@@ -53,6 +53,32 @@ class ProjectApiTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    void preservesNormalizesAndClearsProjectPackages() throws Exception {
+        var input = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(input("Pacotes", root));
+        input.putArray("applicationPackages").add(" com.loja ").add("com.loja").add("br.com.loja");
+        var url = mvc.perform(post(API).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(input.toString()))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.inheritPackages").value(false))
+                .andExpect(jsonPath("$.applicationPackages.length()").value(2)).andReturn().getResponse().getHeader("Location");
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(input("Pacotes", root)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.applicationPackages[1]").value("com.loja"));
+        for (String invalid : new String[]{"com.*", "a..b", "com.class", "a,b", "9invalid"}) {
+            input.putArray("applicationPackages").add(invalid);
+            mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(input.toString()))
+                    .andExpect(status().isUnprocessableEntity());
+        }
+        mvc.perform(get(url)).andExpect(jsonPath("$.applicationPackages.length()").value(2));
+        input.putArray("applicationPackages");
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(input.toString()))
+                .andExpect(status().isOk());
+        mvc.perform(get(url)).andExpect(jsonPath("$.applicationPackages").isEmpty())
+                .andExpect(jsonPath("$.inheritPackages").value(false));
+        input.put("inheritPackages", true);
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(input.toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.inheritPackages").value(true));
+    }
+
+    @Test
     void lifecycleWithSessionToken() throws Exception {
         var directory = Files.createDirectory(root.resolve("erp"));
         var auth = mvc.perform(get("/api/v1/csrf")).andExpect(status().isOk()).andReturn();
