@@ -15,10 +15,21 @@ public final class StackFrameClassifier {
     private static final Pattern IDENTIFIER = Pattern.compile("\\p{javaJavaIdentifierStart}\\p{javaJavaIdentifierPart}*+");
     private static final Pattern PROXY = Pattern.compile("\\$Proxy[0-9]++");
     private static final Pattern LAMBDA = Pattern.compile("\\$\\$Lambda\\$[0-9]++$");
+    private static final Pattern EJB_VIEW = Pattern.compile("\\$\\$\\$view[0-9]++$");
+    private static final Pattern HIBERNATE_PROXY = Pattern.compile("\\$HibernateProxy\\$[a-zA-Z0-9]++$");
     private static final List<String> JDK = List.of("java", "jdk", "sun", "com.sun", "javax.sql",
-            "javax.net", "javax.crypto", "javax.management", "javax.swing", "javax.naming");
+            "javax.transaction.xa", "javax.net", "javax.crypto", "javax.management", "javax.swing", "javax.naming");
     private static final List<String> FRAMEWORKS = List.of("org.springframework", "org.hibernate",
-            "org.apache.catalina", "org.apache.tomcat", "jakarta.servlet", "javax.servlet");
+            "org.apache.catalina", "org.apache.tomcat", "jakarta.servlet", "javax.servlet",
+            "javax.faces", "jakarta.faces", "com.sun.faces", "org.apache.myfaces", "org.primefaces",
+            "javax.el", "jakarta.el", "org.jboss.el", "org.apache.el",
+            "javax.ejb", "jakarta.ejb", "javax.persistence", "jakarta.persistence",
+            "javax.enterprise", "jakarta.enterprise", "javax.inject", "jakarta.inject",
+            "javax.interceptor", "jakarta.interceptor", "javax.transaction", "jakarta.transaction",
+            "javax.validation", "jakarta.validation", "javax.ws.rs", "jakarta.ws.rs",
+            "org.jboss.weld", "org.jboss.as", "org.jboss.ejb", "org.jboss.invocation",
+            "org.jboss.resteasy", "org.jboss.threads", "org.jboss.modules", "org.wildfly",
+            "io.undertow", "org.xnio", "com.arjuna.ats");
     private static final List<String> LIBRARIES = List.of("org.apache.commons", "com.zaxxer.hikari",
             "org.postgresql", "org.flywaydb", "com.fasterxml.jackson", "org.slf4j");
 
@@ -60,6 +71,16 @@ public final class StackFrameClassifier {
                 || name.contains("$$FastClassByCGLIB$$")) {
             return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.CGLIB_PROXY, null);
         }
+        if (name.endsWith("$Proxy$_$$_WeldClientProxy") || name.endsWith("$Proxy$_$$_WeldSubclass")
+                || name.endsWith("$Proxy$_$$_WeldEnterpriseProxy")) {
+            return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.WELD_PROXY, null);
+        }
+        if (EJB_VIEW.matcher(name).find()) {
+            return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.EJB_VIEW, null);
+        }
+        if (HIBERNATE_PROXY.matcher(name).find()) {
+            return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.HIBERNATE_PROXY, null);
+        }
         if (PROXY.matcher(name).matches()) {
             return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.JDK_PROXY, null);
         }
@@ -67,10 +88,11 @@ public final class StackFrameClassifier {
             return new ClassifiedFrame(header, frame, FrameCategory.GENERATED, Rule.LAMBDA_CLASS, null);
         }
         String prefix = match(pkg, JDK);
-        if (prefix != null) {
+        String framework = match(pkg, FRAMEWORKS);
+        // Mojarra usa com.sun.faces; javax.transaction.xa continua reservado ao JDK.
+        if (prefix != null && (framework == null || prefix.length() >= framework.length())) {
             return new ClassifiedFrame(header, frame, FrameCategory.JDK, Rule.JDK_PACKAGE, prefix);
         }
-        String framework = match(pkg, FRAMEWORKS);
         String library = match(pkg, LIBRARIES);
         prefix = match(pkg, packages);
         if (prefix != null && (framework == null || prefix.length() > framework.length())

@@ -38,6 +38,26 @@ class StackFrameClassifierTest {
             com.loja.App$$Lambda$42.run, GENERATED, LAMBDA_CLASS,
             jdk.proxy2/jdk.proxy2.$Proxy17.run, GENERATED, JDK_PROXY,
             java.base@21/java.lang.Thread.run, JDK, JDK_PACKAGE, java
+            com.loja.Pedido$Proxy$_$$_WeldClientProxy.salvar, GENERATED, WELD_PROXY,
+            com.loja.Pedido$Proxy$_$$_WeldSubclass.salvar, GENERATED, WELD_PROXY,
+            com.loja.Pedido$Proxy$_$$_WeldEnterpriseProxy.salvar, GENERATED, WELD_PROXY,
+            deployment.loja.ear.ejb.jar//com.loja.Pedido$$$view12.salvar, GENERATED, EJB_VIEW,
+            com.loja.Pedido$HibernateProxy$X1a.salvar, GENERATED, HIBERNATE_PROXY,
+            com.loja.Pedido$$$view12Helper.salvar, APPLICATION, PROJECT_PACKAGE, com.loja
+            com.loja.PedidoProxy.salvar, APPLICATION, PROJECT_PACKAGE, com.loja
+            com.sun.faces.lifecycle.InvokeApplicationPhase.execute, FRAMEWORK, FRAMEWORK_PACKAGE, com.sun.faces
+            com.sun.facesx.Exemplo.run, JDK, JDK_PACKAGE, com.sun
+            javax.transaction.xa.XAResource.commit, JDK, JDK_PACKAGE, javax.transaction.xa
+            javax.naming.InitialContext.lookup, JDK, JDK_PACKAGE, javax.naming
+            org.jboss.as.ejb3@26.1.3.Final//org.jboss.as.ejb3.tx.CMTTxInterceptor.processInvocation, FRAMEWORK, FRAMEWORK_PACKAGE, org.jboss.as
+            org.jboss.invocation.InterceptorContext.proceed, FRAMEWORK, FRAMEWORK_PACKAGE, org.jboss.invocation
+            org.jboss.weld.bean.proxy.ProxyMethodHandler.invoke, FRAMEWORK, FRAMEWORK_PACKAGE, org.jboss.weld
+            org.primefaces.component.Button.run, FRAMEWORK, FRAMEWORK_PACKAGE, org.primefaces
+            io.undertow.servlet.ServletHandler.handleRequest, FRAMEWORK, FRAMEWORK_PACKAGE, io.undertow
+            org.hibernate.internal.SessionImpl.flush, FRAMEWORK, FRAMEWORK_PACKAGE, org.hibernate
+            javax.facesx.Bean.process, UNKNOWN, NO_MATCH,
+            jakarta.custom.Bean.run, UNKNOWN, NO_MATCH,
+            org.jboss.custom.Bean.run, UNKNOWN, NO_MATCH,
             javax.sql.DataSource.getConnection, JDK, JDK_PACKAGE, javax.sql
             org.springframework.web.DispatcherServlet.doDispatch, FRAMEWORK, FRAMEWORK_PACKAGE, org.springframework
             org.apache.catalina.core.ApplicationFilterChain.doFilter, FRAMEWORK, FRAMEWORK_PACKAGE, org.apache.catalina
@@ -58,6 +78,29 @@ class StackFrameClassifierTest {
         assertThat(item.rule()).isEqualTo(rule);
         assertThat(item.matchedPrefix()).isEqualTo(prefix);
         assertThat(item.toString()).doesNotContain("com.loja", "org.springframework", "Pedido");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"faces", "ejb", "persistence", "enterprise.inject", "inject", "interceptor",
+            "transaction", "validation", "ws.rs", "el", "servlet"})
+    void recognizesBothEnterpriseNamespaces(String api) {
+        for (String namespace : List.of("javax.", "jakarta.")) {
+            var trace = parser.parse("Error\n at " + namespace + api + ".Api.run(Unknown Source)");
+            assertThat(classifier.classify(trace).getFirst().category()).isEqualTo(FrameCategory.FRAMEWORK);
+        }
+    }
+
+    @Test
+    void moreSpecificBusinessPackageWinsButGeneratedViewStaysGenerated() {
+        var rules = new StackFrameClassifier(List.of("org", "org.jboss.as.loja"));
+        var trace = parser.parse("""
+                Error
+                 at org.jboss.as.ejb3.Interceptor.run(Unknown Source)
+                 at org.jboss.as.loja.Pedido.run(Pedido.java:84)
+                 at org.jboss.as.loja.Pedido$$$view3.run(Unknown Source)
+                """);
+        assertThat(rules.classify(trace)).extracting(ClassifiedFrame::category)
+                .containsExactly(FrameCategory.FRAMEWORK, FrameCategory.APPLICATION, FrameCategory.GENERATED);
     }
 
     @Test

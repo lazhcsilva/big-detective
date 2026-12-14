@@ -68,3 +68,18 @@ Anexe este exemplo sintético em uma investigação do próprio Bug Detective, c
 ```
 
 A primeira pilha contém dois frames. Expanda cada um para consultar o deployment e o módulo. O aviso da linha 4 leva ao próximo evento no original. Para investigar esse outro evento, crie um anexo separado. A compatibilidade cobre texto colado, sem conexão ao servidor, importação de arquivos de log ou suporte a formatos personalizados.
+
+## Java EE e Jakarta EE • etapa 2.11.4
+
+Exemplo sintético para o projeto Oldtown com o prefixo br.com.oldtown.pharma configurado. A mistura dos dois espaços de nomes serve para testar os filtros.
+
+```text
+javax.ejb.EJBException: Falha ao consultar pedido
+    at deployment.oldtown.war//br.com.oldtown.pharma.order.service.impl.OrderServiceImpl.getOrder(OrderServiceImpl.java:84)
+    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.as.ejb3.tx.CMTTxInterceptor.processInvocation(CMTTxInterceptor.java:14)
+    at javax.faces.webapp.FacesServlet.service(FacesServlet.java:38)
+    at jakarta.persistence.EntityManager.flush(Unknown Source)
+    at br.com.oldtown.pharma.Pedido$Proxy$_$$_WeldClientProxy.salvar(Unknown Source)
+```
+
+A lista começa com cinco frames. **Ocultar frameworks** mantém o serviço e o proxy Weld. Expanda o proxy para conferir o motivo da classificação. **Só aplicação** mantém apenas OrderServiceImpl.getOrder. A consulta ao código continua condicionada à resolução da revisão e da linha.
