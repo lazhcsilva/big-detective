@@ -1,6 +1,7 @@
 package br.com.bugdetective.sourcecode.infrastructure;
 
 import br.com.bugdetective.project.application.SourceDirectory;
+import br.com.bugdetective.project.infrastructure.filesystem.GitObjectStore;
 import br.com.bugdetective.sourcecode.application.SourceLookup;
 import br.com.bugdetective.sourcecode.domain.SourceFile;
 import br.com.bugdetective.sourcecode.domain.SourceStatus;
@@ -11,7 +12,6 @@ import org.eclipse.jgit.lib.FileMode;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.revwalk.RevWalk;
-import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.treewalk.TreeWalk;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +21,6 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -88,30 +87,11 @@ public final class LocalSourceLookup implements SourceLookup {
     }
 
     private Map<String, SourceFile> scanRevision(Path root, ObjectId revision, Matches matches) throws IOException {
-        Path objects = root.resolve(".git/objects");
-        if (!Files.isDirectory(objects, LinkOption.NOFOLLOW_LINKS) || !objects.toRealPath().equals(objects)) {
-            return Map.of();
-        }
-        // Não seguir links nem carregar bancos alternativos de objetos fora do projeto.
-        try (var paths = Files.walk(objects)) {
-            var iterator = paths.iterator();
-            int entries = 0;
-            while (iterator.hasNext()) {
-                Path path = iterator.next();
-                if (++entries > MAX_ENTRIES || Files.isSymbolicLink(path)
-                        || path.equals(objects.resolve("info/alternates"))
-                        || !(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-                        || Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))) {
-                    return Map.of();
-                }
-            }
-        }
-        // Metadados vazios isolam o leitor de .git/config, worktrees, hooks e referências locais.
-        Path metadata = Files.createTempDirectory("bug-detective-reader-");
-        try (var repo = new FileRepositoryBuilder().setGitDir(metadata.toFile()).setBare()
-                .setObjectDirectory(objects.toFile()).build();
-             var reader = repo.newObjectReader();
-             var commits = new RevWalk(reader);
+        return GitObjectStore.read(root, reader -> scanObjects(reader, revision, matches));
+    }
+
+    private Map<String, SourceFile> scanObjects(ObjectReader reader, ObjectId revision, Matches matches) throws IOException {
+        try (var commits = new RevWalk(reader);
              var tree = new TreeWalk(reader)) {
             try {
                 if (reader.open(revision).getType() != Constants.OBJ_COMMIT) {
@@ -132,8 +112,6 @@ public final class LocalSourceLookup implements SourceLookup {
             }
             matches.readUnique(reader);
             return matches.files;
-        } finally {
-            Files.deleteIfExists(metadata);
         }
     }
 

@@ -39,6 +39,15 @@ public final class ProjectDiscovery {
             "settings.gradle", Kind.GRADLE, "settings.gradle.kts", Kind.GRADLE,
             "build.xml", Kind.ANT, ".project", Kind.ECLIPSE, ".classpath", Kind.ECLIPSE);
 
+    public static boolean acceptsDirectory(String path) {
+        return !path.equals(".") && safe(path, false);
+    }
+
+    public static boolean accepts(String path) {
+        String file = leaf(path);
+        return (DESCRIPTORS.containsKey(file) || file.endsWith(".java")) && safe(path, true);
+    }
+
     public Result discover(Collection<String> paths, Function<String, String> descriptor,
                            Map<String, Settings> settings) {
         if (paths.size() > 100_000) throw new IllegalArgumentException("Limite de entradas excedido");
@@ -47,8 +56,7 @@ public final class ProjectDiscovery {
         var files = new TreeSet<String>();
         for (String path : new TreeSet<>(paths)) {
             String file = leaf(path);
-            if (!DESCRIPTORS.containsKey(file) && !file.endsWith(".java")) continue;
-            if (!safe(path, true)) continue;
+            if (!accepts(path)) continue;
             if (file.endsWith(".java")) {
                 files.add(path);
                 continue;

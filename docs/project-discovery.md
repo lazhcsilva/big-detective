@@ -1,6 +1,6 @@
 # 3.2 • Descoberta estática de projetos Java
 
-[ProjectDiscovery](../backend/src/main/java/br/com/bugdetective/sourceindex/domain/discovery/ProjectDiscovery.java) recebe uma lista de caminhos relativos de uma única revisão, uma função que devolve o texto de descritores e configurações por módulo. A etapa 3.3 fornecerá as entradas após validar autorização, commit, tipo de arquivo, tamanho e codificação. A função só recebe caminhos de descritores presentes na lista. Nenhuma referência lida do XML ou Gradle aciona outra leitura.
+[ProjectDiscovery](../backend/src/main/java/br/com/bugdetective/sourceindex/domain/discovery/ProjectDiscovery.java) recebe uma lista de caminhos relativos de uma única revisão, uma função que devolve o texto de descritores e configurações por módulo. A [etapa 3.3](revision-sources.md) fornece as entradas após validar autorização, commit, tipo de arquivo, tamanho e codificação. A função só recebe caminhos de descritores presentes na lista. Nenhuma referência lida do XML ou Gradle aciona outra leitura.
 
 | Entrada | Dados reconhecidos |
 | --- | --- |
