@@ -13,7 +13,7 @@ Domínio implementado na 2.2 e leitura de cabeçalhos na 2.3 e extração de fra
 - StackTraceAnalysis contém estado, exceções em ordem de leitura e avisos ordenados por linha e ocorrência. Mesma entrada e versão produzem o mesmo resultado. Nenhum UUID aleatório no parser.
 - ParsedException contém linha do cabeçalho como identificador local, linha do pai ou null, relação ROOT, CAUSE ou SUPPRESSED, profundidade (raiz zero), nome qualificado, nome simples, mensagem opcional e frames ordenados. A causa mais profunda segue apenas CAUSE a partir da raiz. Não atravessa SUPPRESSED.
 - StackFrame contém posição por exceção (a partir de 1), linha física do anexo, módulo opcional, classe qualificada, método, arquivo e linha Java opcionais, tipo SOURCE, NATIVE ou UNKNOWN e origem EXPLICIT ou RECONSTRUCTED. Para reconstruções guardar também a linha do marcador e o vínculo com o frame original. Contar frames explícitos e reconstruídos separadamente.
-- ParsingWarning contém código e linha física, sem reproduzir texto. COMPLETE indica estrutura reconhecida sem avisos, mesmo com Unknown Source ou sem mensagem. PARTIAL requer ao menos uma exceção e um aviso. UNRECOGNIZED indica ausência de cabeçalho válido, sem frames inventados, com NO_EXCEPTION na linha 1 em vez de avisos por linha. Uma falha interna é erro de execução.
+- ParsingWarning contém código e linha física, sem reproduzir texto. COMPLETE indica estrutura reconhecida sem avisos, mesmo com Unknown Source ou sem mensagem. PARTIAL requer ao menos uma exceção ou frame válido e um aviso. UNRECOGNIZED indica ausência de cabeçalho e de frames válidos, sem frames inventados, com NO_EXCEPTION na linha 1 em vez de avisos por linha. Uma falha interna é erro de execução.
 - Posições físicas começam em 1, inclusive linhas vazias. Aceitar LF, CRLF e CR sem contar CRLF duas vezes. Campos ausentes usam null. Preservar a ordem, sem eliminar chamadas repetidas.
 
 ## Domínio implementado na 2.2
@@ -49,7 +49,7 @@ O coordenador deve verificar o limite de linha antes da classificação. Dentro 
 
 [JavaStackTraceParser.parse(content)](../backend/src/main/java/br/com/bugdetective/stacktrace/domain/parser/JavaStackTraceParser.java) recebe o conteúdo já tratado pelo domínio. A chamada é local, sem persistência ou acesso a arquivos. Cada execução mantém seu próprio estado. O resultado é um StackTraceAnalysis imutável.
 
-O primeiro cabeçalho principal estabelece a indentação base. Cada Caused by válido nesse nível fecha a exceção anterior, preserva seus frames e abre a próxima com a linha do pai e a profundidade incrementada. As posições recomeçam em 1, inclusive quando o pai não tem frames. Uma segunda raiz encerra a leitura com aviso. Um marcador truncado isola o ramo afetado. Sem raiz, o resultado é UNRECOGNIZED.
+O primeiro cabeçalho principal estabelece a indentação base. Cada Caused by válido nesse nível fecha a exceção anterior, preserva seus frames e abre a próxima com a linha do pai e a profundidade incrementada. As posições recomeçam em 1, inclusive quando o pai não tem frames. Uma segunda raiz encerra a leitura com aviso. Um marcador truncado isola o ramo afetado. Sem raiz nem frames válidos, o resultado é UNRECOGNIZED.
 
 No exemplo multiple-causes.txt, as linhas 1, 3 e 4 formam a cadeia. A linha 5 integra a mensagem da PSQLException e a linha 6 é seu primeiro frame. deepestCause() indica a última exceção registrada da cadeia principal. A origem do problema ainda precisa de investigação.
 
@@ -128,3 +128,9 @@ Os testes exercitam os limites e entradas acima deles. O controle de tamanho do 
 ## Referências ao código-fonte
 
 Consulte o [guia de relevância e leitura de fontes da etapa 2.8](source-resolution.md).
+
+## Pilhas de IDE • parser 1.1.0
+
+O primeiro frame Java válido sem raiz abre um grupo de chamadas ancorado na própria linha física. O grupo interno usa o nome reservado `<frames>`, impossível como tipo Java. Isso preserva as chaves de classificação e persistência. O grupo não integra `exceptions()` e não recebe causa ou mensagem. A análise é parcial com aviso MISSING_HEADER. Um cabeçalho posterior encerra o grupo para evitar misturar pilhas.
+
+O marcador de IDE `N hidden frames` ou `1 hidden frame` gera HIDDEN_FRAMES com contagem positiva de até 2147483647. O adaptador persiste o contador no código textual `HIDDEN_FRAMES:N`. Marcadores não criam chamadas nem permitem reconstruir sufixos de uma pilha incompleta. A origem `<generated>:-1` é UNKNOWN, sem arquivo nem número de linha.

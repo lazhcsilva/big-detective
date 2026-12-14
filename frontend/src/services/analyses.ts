@@ -17,7 +17,7 @@ const exception = z.object({
 })
 const detail = z.object({
   summary, deepestCauseLine: index.nullable(), exceptions: z.array(exception),
-  warnings: z.array(z.object({ code: z.string(), traceLine: index })),
+  warnings: z.array(z.object({ code: z.string(), traceLine: index, hiddenCount: index.nullish() })),
 })
 const frame = z.object({
   id: index, headerLine: index, position: index, traceLine: index, markerLine: index.nullable(),

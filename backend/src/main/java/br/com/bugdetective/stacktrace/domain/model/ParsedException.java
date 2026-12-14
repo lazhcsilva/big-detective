@@ -5,6 +5,13 @@ import java.util.Objects;
 
 public record ParsedException(int headerLine, Integer parentLine, ExceptionRelation relation, int depth,
                               String qualifiedName, String message, List<StackFrame> frames) {
+    // Chave interna impossível em um nome Java. O grupo começa no primeiro frame.
+    public static final String FRAME_GROUP = "<frames>";
+
+    public boolean headerless() {
+        return FRAME_GROUP.equals(qualifiedName);
+    }
+
     public ParsedException {
         Objects.requireNonNull(relation);
         boolean root = relation == ExceptionRelation.ROOT;
@@ -14,7 +21,11 @@ public record ParsedException(int headerLine, Integer parentLine, ExceptionRelat
             throw new IllegalArgumentException("Cabeçalho de exceção inválido.");
         }
         frames = List.copyOf(frames);
-        int previous = headerLine;
+        boolean headerless = FRAME_GROUP.equals(qualifiedName);
+        if (headerless && (!root || message != null || frames.isEmpty() || frames.getFirst().traceLine() != headerLine)) {
+            throw new IllegalArgumentException("Grupo de frames sem cabeçalho inválido.");
+        }
+        int previous = headerless ? headerLine - 1 : headerLine;
         Integer marker = null;
         for (int i = 0; i < frames.size(); i++) {
             StackFrame frame = frames.get(i);

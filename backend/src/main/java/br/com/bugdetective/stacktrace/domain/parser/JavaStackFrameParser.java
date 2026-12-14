@@ -42,7 +42,7 @@ public final class JavaStackFrameParser {
         String location = frame.group(2);
         StackFrame.Location kind = switch (location) {
             case "Native Method" -> StackFrame.Location.NATIVE;
-            case "Unknown Source" -> StackFrame.Location.UNKNOWN;
+            case "Unknown Source", "<generated>:-1" -> StackFrame.Location.UNKNOWN;
             default -> StackFrame.Location.SOURCE;
         };
         SourceReference source = null;

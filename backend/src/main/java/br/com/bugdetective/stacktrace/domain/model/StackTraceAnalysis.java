@@ -4,12 +4,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public record StackTraceAnalysis(List<ParsedException> exceptions, List<ParsingWarning> warnings) {
+public record StackTraceAnalysis(List<ParsedException> frameGroups, List<ParsingWarning> warnings) {
     public StackTraceAnalysis {
-        exceptions = List.copyOf(exceptions);
+        frameGroups = List.copyOf(frameGroups);
+        if (!frameGroups.isEmpty() && frameGroups.getFirst().headerless()
+                && (frameGroups.size() != 1 || warnings.stream().noneMatch(w -> w.code() == ParsingWarning.Code.MISSING_HEADER))) {
+            throw new IllegalArgumentException("Pilha sem cabeçalho inconsistente.");
+        }
         warnings = List.copyOf(warnings);
-        validateWarnings(exceptions.isEmpty(), warnings);
-        validateTree(exceptions);
+        validateWarnings(frameGroups.isEmpty(), warnings);
+        validateTree(frameGroups);
     }
 
     private static void validateWarnings(boolean empty, List<ParsingWarning> warnings) {
@@ -66,14 +70,19 @@ public record StackTraceAnalysis(List<ParsedException> exceptions, List<ParsingW
         }
     }
 
+    public List<ParsedException> exceptions() {
+        return !frameGroups.isEmpty() && frameGroups.getFirst().headerless() ? List.of() : frameGroups;
+    }
+
     public AnalysisStatus status() {
-        if (exceptions.isEmpty()) {
+        if (frameGroups.isEmpty()) {
             return AnalysisStatus.UNRECOGNIZED;
         }
         return warnings.isEmpty() ? AnalysisStatus.COMPLETE : AnalysisStatus.PARTIAL;
     }
 
     public Optional<ParsedException> deepestCause() {
+        var exceptions = exceptions();
         if (exceptions.isEmpty()) {
             return Optional.empty();
         }
@@ -87,7 +96,7 @@ public record StackTraceAnalysis(List<ParsedException> exceptions, List<ParsingW
     }
 
     public long countFrames(StackFrame.Origin origin) {
-        return exceptions.stream().flatMap(item -> item.frames().stream())
+        return frameGroups.stream().flatMap(item -> item.frames().stream())
                 .filter(frame -> frame.origin() == origin).count();
     }
 }
