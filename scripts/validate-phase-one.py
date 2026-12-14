@@ -1,5 +1,6 @@
 """Validação local com banco, sessão de navegador e projeto descartáveis."""
 import argparse
+import json
 import os
 import secrets
 import shutil
@@ -14,8 +15,12 @@ args.add_argument('--analysis', action='store_true', help='Validar o fluxo da et
 analysis = args.parse_args().analysis
 script = 'analysis-ui.mjs' if analysis else 'phase-one.mjs'
 root = Path(__file__).resolve().parents[1]
-jars = [p for p in (root / 'backend/build/libs').glob('*.jar') if not p.name.endswith('-plain.jar')]
-if len(jars) != 1 or not (root / 'frontend/dist/index.html').exists():
+version = json.loads((root / 'frontend/package.json').read_text())['version']
+lock = json.loads((root / 'frontend/package-lock.json').read_text())
+if version != lock['version'] or version != lock['packages']['']['version']:
+    raise SystemExit('Versões divergentes no frontend e no lockfile.')
+jar = root / 'backend/build/libs' / f'bug-detective-{version}.jar'
+if not jar.is_file() or not (root / 'frontend/dist/index.html').exists():
     raise SystemExit('Execute os builds do backend e do frontend antes da validação.')
 
 with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
@@ -52,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
             case = '33333333-3333-4333-8333-333333333333'
             options.append(f'--bugdetective.classification.projects.{project}[0]=example.server')
         with (work / 'api.log').open('w') as log:
-            api = sp.Popen(['java', '-jar', jars[0], '--server.port=0', *options], cwd=work,
+            api = sp.Popen(['java', '-jar', jar, '--server.port=0', *options], cwd=work,
                            env=env, stdout=log, stderr=sp.STDOUT)
         for _ in range(120):
             logs = (work / 'api.log').read_text()
@@ -77,6 +82,12 @@ with tempfile.TemporaryDirectory(prefix='bd-validation-') as tmp:
             """)
         sp.run(['node', work / script, origin, fixture, root / 'frontend'],
                cwd=work, check=True, timeout=150)
+        if analysis:
+            logs = (work / 'api.log').read_text()
+            for marker in ('Falha de inicialização', 'SpringApplication.run(BugDetectiveApplication.class, args);'):
+                if marker in logs:
+                    raise RuntimeError('O log da API contém conteúdo do anexo ou do arquivo de teste.')
+            print('Marcadores do anexo e do código ausentes no log da API.')
     finally:
         if api and api.poll() is None:
             api.terminate()

@@ -1,6 +1,6 @@
 # Histórico de interpretações • etapa 2.9
 
-A migration V5 cria quatro tabelas no PostgreSQL. O Flyway aplica a migration ao iniciar o backend na configuração habitual. Os anexos cadastrados até a V4 continuam disponíveis. A atualização não dispara interpretações. Não há endpoints novos nesta etapa.
+A migration V5 cria quatro tabelas no PostgreSQL. O Flyway aplica a migration ao iniciar o backend na configuração habitual. Os anexos cadastrados até a V4 continuam disponíveis. A atualização não dispara interpretações. A [API de análise](analysis-api.md) expõe os resultados desde a etapa 2.10.
 
 ## Operações internas
 
@@ -35,3 +35,9 @@ O adaptador usa JdbcTemplate na transação do Spring, com lotes de até 128 fra
 ## Testes
 
 No diretório backend, com Docker disponível, execute `./gradlew test --tests '*AnalysisPersistenceTest'`. O teste usa PostgreSQL 17 temporário e cobre atualização da V4, concorrência, rollback, estados, histórico paginado e reconstrução do resultado.
+
+## Atualização 0.2.0
+
+V1 a V3 estabelecem projetos, versões, investigações e arquivamento. V4 inclui anexos. V5 liga cada análise a um anexo e a uma versão, com unicidade por anexo e chave da solicitação. As chaves compostas vinculam causas e frames ao mesmo resultado. V6 acrescenta project.application_packages, que aceita NULL para herdar os prefixos e texto vazio para desativá-los. A cópia em stack_trace_analysis.application_packages conserva os prefixos usados na análise.
+
+A partir do parser 1.1.0, pilhas sem cabeçalho usam um grupo interno de frames. O resumo público exclui esse grupo da contagem de exceções. Na versão 0.2.0 o parser é 1.4.0. A atualização não reprocessa o histórico.

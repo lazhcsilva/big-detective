@@ -69,3 +69,7 @@ GET /{analysisId}/frames também aceita dois parâmetros opcionais. O parâmetro
 ## Pilhas sem cabeçalho
 
 No parser 1.1.0, PARTIAL com MISSING_HEADER retorna `exceptions: []`, `exceptionCount: 0` e `deepestCauseLine: null`. A paginação de frames continua disponível. Nesse caso, headerLine identifica a linha do primeiro frame válido. O campo opcional hiddenCount de cada aviso HIDDEN_FRAMES informa a quantidade ocultada pela IDE naquela linha, excluída de frameCount.
+
+## Compatibilidade 0.2.0
+
+As cinco operações usam os mesmos identificadores de investigação e anexo. A versão da aplicação é independente de summary.parserVersion. O valor 1.4.0 identifica novas análises desta entrega. Resultados antigos continuam consultáveis. Para testar a cadeia completa, siga o [roteiro da Fase 2](phase-two-validation.md).

@@ -1,0 +1,8 @@
+java.lang.IllegalStateException: sample
+	at TraceSample.main(TraceSample.java:13)
+	Suppressed: java.lang.IllegalArgumentException: validation
+		at TraceSample.main(TraceSample.java:14)
+Caused by: java.lang.NullPointerException: missing value
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at TraceSample.inspect(TraceSample.java:6)
+	at TraceSample.main(TraceSample.java:11)
