@@ -33,4 +33,4 @@ Os [testes](../backend/src/test/java/br/com/bugdetective/sourceindex/infrastruct
 ./gradlew test --offline --tests '*JavaSourceParserTest' --tests '*GitRevisionSourcesTest'
 ```
 
-A etapa 3.6 usará as árvores válidas para extrair tipos e interfaces. A interpretação sintática por si só não comprova que o projeto compila.
+A [etapa 3.6](java-types.md) usa as árvores válidas para extrair tipos e interfaces. A interpretação sintática por si só não comprova que o projeto compila.
