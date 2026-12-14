@@ -14,7 +14,8 @@ public final class JavaStackFrameParser {
 
     public boolean isFrameLine(String line) {
         return line.length() <= JavaTraceSyntax.MAX_LINE_LENGTH
-                && JavaTraceSyntax.FRAME_PREFIX.matcher(line.stripLeading()).lookingAt();
+                && (JavaTraceSyntax.FRAME_PREFIX.matcher(line.stripLeading()).lookingAt()
+                || EclipseStackFrameParser.isFrame(line));
     }
 
     /** traceLine é a linha física do anexo. position começa em 1 em cada exceção. */
@@ -24,7 +25,7 @@ public final class JavaStackFrameParser {
         }
         var frame = FRAME.matcher(line);
         if (!frame.matches()) {
-            return Optional.empty();
+            return EclipseStackFrameParser.parse(line, traceLine, position);
         }
         String call = frame.group(1);
         int slash = call.indexOf('/');
@@ -67,7 +68,7 @@ public final class JavaStackFrameParser {
         return Optional.of(new StackFrame(position, traceLine, module, className, method, kind, source, null));
     }
 
-    private static boolean validMethod(String method) {
+    static boolean validMethod(String method) {
         return method.equals("<init>") || method.equals("<clinit>") || JavaTraceSyntax.isJavaName(method);
     }
 

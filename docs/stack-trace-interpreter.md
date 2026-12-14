@@ -134,3 +134,9 @@ Consulte o [guia de relevância e leitura de fontes da etapa 2.8](source-resolut
 O primeiro frame Java válido sem raiz abre um grupo de chamadas ancorado na própria linha física. O grupo interno usa o nome reservado `<frames>`, impossível como tipo Java. Isso preserva as chaves de classificação e persistência. O grupo não integra `exceptions()` e não recebe causa ou mensagem. A análise é parcial com aviso MISSING_HEADER. Um cabeçalho posterior encerra o grupo para evitar misturar pilhas.
 
 O marcador de IDE `N hidden frames` ou `1 hidden frame` gera HIDDEN_FRAMES com contagem positiva de até 2147483647. O adaptador persiste o contador no código textual `HIDDEN_FRAMES:N`. Marcadores não criam chamadas nem permitem reconstruir sufixos de uma pilha incompleta. A origem `<generated>:-1` é UNKNOWN, sem arquivo nem número de linha.
+
+## Eclipse JDT • parser 1.2.0
+
+O formato em inglês da visão Debug usa `Tipo.metodo(argumentos) line: N`. A assinatura permanece no original. O parser aceita números positivos até 2147483647, `not available` e `not available [native method]`. Em `Filha(Base).executar() line: 7`, Base identifica o tipo que declara o método. A referência de arquivo segue a convenção Tipo.java, usando a classe externa para nomes binários com $. Trata-se de uma inferência, sujeita à verificação de pacote, caminho e revisão Git. Um nome simples não autoriza busca por aproximação.
+
+O rótulo `Thread [main] (Suspended)` não identifica uma exceção. Após o primeiro grupo, outra thread encerra a leitura com MULTIPLE_THREADS. O anexo original permanece inteiro. Os formatos em outros idiomas, rótulos personalizados e deployments do WildFly não fazem parte desta etapa.

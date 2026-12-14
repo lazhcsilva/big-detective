@@ -14,6 +14,7 @@ const warningLabels: Record<string, string> = {
   NO_EXCEPTION: 'Nenhuma exceção identificada', LIMIT_REACHED: 'Limite de processamento atingido',
   MISSING_HEADER: 'Pilha sem cabeçalho de exceção', HIDDEN_FRAMES: 'Frames ocultos pela IDE',
   MASKED_LINE: 'Linha mascarada', CIRCULAR_REFERENCE: 'Referência circular', MULTIPLE_ROOTS: 'Outra exceção principal',
+  MULTIPLE_THREADS: 'Outra thread encontrada. Anexe cada pilha separadamente.',
   INVALID_RELATION: 'Relação incompleta ou inválida', MALFORMED_FRAME: 'Frame incompleto ou inválido',
   INVALID_OMISSION: 'Abreviação não resolvida', UNRECOGNIZED_LINE: 'Linha não reconhecida',
 }

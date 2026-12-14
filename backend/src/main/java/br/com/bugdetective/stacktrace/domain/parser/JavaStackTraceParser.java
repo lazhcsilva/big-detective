@@ -44,6 +44,11 @@ public final class JavaStackTraceParser {
                 chain.gap(Code.MASKED_LINE, number);
             } else if (CIRCULAR.matcher(line).lookingAt()) {
                 chain.rejectBranch(Code.CIRCULAR_REFERENCE, number, indentation(raw));
+            } else if (EclipseStackFrameParser.isThread(line)) {
+                if (!chain.exceptions.isEmpty()) {
+                    chain.warn(Code.MULTIPLE_THREADS, number);
+                    break;
+                }
             } else if (frames.isFrameLine(raw)) {
                 chain.addFrame(frames, raw, number);
             } else if (JavaTraceSyntax.HIDDEN.matcher(line).matches()) {
