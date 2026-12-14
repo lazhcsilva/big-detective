@@ -61,7 +61,7 @@ class JavaStackTraceParserTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "texto comum", "at App.run(App.java:1)", "Caused by: exemplo.Falha\n at App.run(App.java:2)"})
+    @ValueSource(strings = {"", "texto comum", "at inválido", "12 hidden frames", "Caused by: exemplo.Falha\n at App.run(App.java:2)"})
     void neverInventsARoot(String text) {
         var result = parser.parse(text);
         assertThat(result.status()).isEqualTo(AnalysisStatus.UNRECOGNIZED);
@@ -141,6 +141,48 @@ class JavaStackTraceParserTest {
         var result = parser.parse("x".repeat(16385) + "\nError");
         assertThat(result.status()).isEqualTo(AnalysisStatus.UNRECOGNIZED);
         assertThat(result.warnings()).containsExactly(new ParsingWarning(Code.LIMIT_REACHED, 1));
+    }
+
+    @Test
+    void readsCopyStackWithoutInventingAnException() {
+        var result = parser.parse("""
+                at java.util.Optional.orElseThrow(Optional.java:403)
+                at example.OrderService.getOrder(OrderService.java:84)
+                at example.OrderService.findById(OrderService.java:52)
+                12 hidden frames
+                at example.OrderService$$SpringCGLIB$$0.findById(<generated>:-1)
+                at example.OrderController.findById(OrderController.java:59)
+                10 hidden frames
+                at example.OrderController$$SpringCGLIB$$0.findById(<generated>:-1)
+                45 hidden frames
+                """);
+        assertThat(result.status()).isEqualTo(AnalysisStatus.PARTIAL);
+        assertThat(result.exceptions()).isEmpty();
+        assertThat(result.deepestCause()).isEmpty();
+        assertThat(result.countFrames(StackFrame.Origin.EXPLICIT)).isEqualTo(6);
+        var frames = result.frameGroups().getFirst().frames();
+        assertThat(frames).extracting(StackFrame::traceLine).containsExactly(1, 2, 3, 5, 6, 8);
+        assertThat(frames.get(3).location()).isEqualTo(StackFrame.Location.UNKNOWN);
+        assertThat(result.warnings()).containsExactly(new ParsingWarning(Code.MISSING_HEADER, 1),
+                new ParsingWarning(Code.HIDDEN_FRAMES, 4, 12), new ParsingWarning(Code.HIDDEN_FRAMES, 7, 10),
+                new ParsingWarning(Code.HIDDEN_FRAMES, 9, 45));
+    }
+
+    @Test
+    void hiddenFramesAreNeverExpandedOrTreatedAsMessage() {
+        var result = parser.parse("Error\n1 hidden frame\nat App.run(App.java:1)\nCaused by: Error\n... 1 more");
+        assertThat(result.exceptions().getFirst().message()).isNull();
+        assertThat(result.countFrames(StackFrame.Origin.RECONSTRUCTED)).isZero();
+        assertThat(result.warnings()).containsExactly(new ParsingWarning(Code.HIDDEN_FRAMES, 2, 1),
+                new ParsingWarning(Code.INVALID_OMISSION, 5));
+    }
+
+    @Test
+    void limitsIdeMarkers() {
+        var result = parser.parse("at App.run(App.java:1)\n9999999999 hidden frames\n" + "1 hidden frame\n".repeat(101));
+        assertThat(result.warnings()).hasSize(100);
+        assertThat(result.warnings().get(1).code()).isEqualTo(Code.INVALID_OMISSION);
+        assertThat(result.warnings().getLast().code()).isEqualTo(Code.LIMIT_REACHED);
     }
 
     private String fixture(String name) throws IOException {

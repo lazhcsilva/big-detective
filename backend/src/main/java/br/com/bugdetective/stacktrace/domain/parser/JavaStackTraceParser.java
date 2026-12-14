@@ -46,6 +46,8 @@ public final class JavaStackTraceParser {
                 chain.rejectBranch(Code.CIRCULAR_REFERENCE, number, indentation(raw));
             } else if (frames.isFrameLine(raw)) {
                 chain.addFrame(frames, raw, number);
+            } else if (JavaTraceSyntax.HIDDEN.matcher(line).matches()) {
+                chain.hidden(line, number);
             } else if (line.startsWith("...")) {
                 chain.expand(line, number);
             } else {
@@ -104,7 +106,8 @@ public final class JavaStackTraceParser {
         private boolean stopped;
 
         void open(JavaExceptionParser.Header header, int indent) {
-            if (header.relation() == ExceptionRelation.ROOT && !exceptions.isEmpty()) {
+            if (!exceptions.isEmpty() && (header.relation() == ExceptionRelation.ROOT
+                    || ParsedException.FRAME_GROUP.equals(exceptions.getFirst().header.qualifiedName()))) {
                 warn(Code.MULTIPLE_ROOTS, header.headerLine());
                 stopped = true;
                 return;
@@ -178,8 +181,15 @@ public final class JavaStackTraceParser {
             }
             var current = active.peek();
             if (current == null) {
-                warn(Code.INVALID_RELATION, number);
-                return;
+                if (parser.parse(raw, number, 1).isEmpty()) {
+                    warn(Code.MALFORMED_FRAME, number);
+                    return;
+                }
+                warn(Code.MISSING_HEADER, number);
+                if (stopped) return;
+                open(new JavaExceptionParser.Header(number, 0, ExceptionRelation.ROOT,
+                        ParsedException.FRAME_GROUP, null), 0);
+                current = active.peek();
             }
             invalidateExpansion(current, number);
             if (stopped) {
@@ -194,6 +204,24 @@ public final class JavaStackTraceParser {
                 current.frames.add(frame.get());
                 frameCount++;
             }
+        }
+
+        void hidden(String line, int number) {
+            var match = JavaTraceSyntax.HIDDEN.matcher(line);
+            if (!match.matches() || Long.parseLong(match.group(1)) > Integer.MAX_VALUE) {
+                gap(Code.INVALID_OMISSION, number);
+                return;
+            }
+            if (!active.isEmpty() && rejectedIndent == null) {
+                invalidateExpansion(active.peek(), number);
+                if (stopped) return;
+                active.peek().uncertain = true;
+            }
+            if (warnings.size() >= MAX_WARNINGS - 1) {
+                warn(Code.LIMIT_REACHED, number);
+                return;
+            }
+            warnings.add(new ParsingWarning(Code.HIDDEN_FRAMES, number, Integer.valueOf(match.group(1))));
         }
 
         void expand(String line, int number) {

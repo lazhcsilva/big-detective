@@ -21,7 +21,7 @@ public record SavedAnalysis(Summary summary, StackTraceAnalysis analysis, List<F
     public SavedAnalysis {
         assessments = List.copyOf(assessments);
         int index = 0;
-        for (var exception : analysis.exceptions()) {
+        for (var exception : analysis.frameGroups()) {
             for (var frame : exception.frames()) {
                 if (index >= assessments.size()) throw inconsistent();
                 var classified = assessments.get(index++).classified();

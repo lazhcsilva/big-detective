@@ -22,6 +22,17 @@ import java.util.stream.Collectors;
 class AnalysisPersistenceAdapter implements AnalysisRepository {
     private final JdbcTemplate jdbc;
 
+    // A coluna textual preserva os códigos anteriores e o parâmetro do marcador da IDE.
+    private static String warningCode(ParsingWarning warning) {
+        return warning.hiddenCount() == null ? warning.code().name() : warning.code().name() + ":" + warning.hiddenCount();
+    }
+
+    private static ParsingWarning readWarning(String value, int line) {
+        var parts = value.split(":", 2);
+        return new ParsingWarning(ParsingWarning.Code.valueOf(parts[0]), line,
+                parts.length == 2 ? Integer.valueOf(parts[1]) : null);
+    }
+
     AnalysisPersistenceAdapter(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
@@ -48,7 +59,7 @@ class AnalysisPersistenceAdapter implements AnalysisRepository {
         jdbc.batchUpdate("""
                 INSERT INTO parsed_exception (analysis_id, header_line, parent_line, relation, depth, qualified_name, message)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, result.analysis().exceptions().stream().map(e -> new Object[]{s.id(), e.headerLine(),
+                """, result.analysis().frameGroups().stream().map(e -> new Object[]{s.id(), e.headerLine(),
                 e.parentLine(), e.relation().name(), e.depth(), e.qualifiedName(), e.message()}).toList());
 
         jdbc.batchUpdate("""
@@ -82,7 +93,7 @@ class AnalysisPersistenceAdapter implements AnalysisRepository {
 
         var warnings = new ArrayList<Object[]>();
         for (var warning : result.analysis().warnings()) {
-            warnings.add(new Object[]{s.id(), warnings.size() + 1, warning.code().name(), warning.traceLine()});
+            warnings.add(new Object[]{s.id(), warnings.size() + 1, warningCode(warning), warning.traceLine()});
         }
         jdbc.batchUpdate("INSERT INTO parsing_warning (analysis_id, ordinal, code, trace_line) VALUES (?, ?, ?, ?)",
                 warnings);
@@ -126,8 +137,7 @@ class AnalysisPersistenceAdapter implements AnalysisRepository {
                 rs.getString("message"), frames.getOrDefault(rs.getInt("header_line"), List.of())), id);
         var warnings = jdbc.query("""
                 SELECT * FROM parsing_warning WHERE analysis_id = ? ORDER BY ordinal
-                """, (rs, row) -> new ParsingWarning(ParsingWarning.Code.valueOf(rs.getString("code")),
-                rs.getInt("trace_line")), id);
+                """, (rs, row) -> readWarning(rs.getString("code"), rs.getInt("trace_line")), id);
         return Optional.of(new SavedAnalysis(metadata.get(), new StackTraceAnalysis(exceptions, warnings), assessments));
     }
 

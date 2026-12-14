@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Service
 public class StackTraceAnalysisService {
-    private static final String PARSER_VERSION = "1.0.0";
+    private static final String PARSER_VERSION = "1.1.0";
     private final InvestigationService investigations;
     private final FrameInspectionService inspections;
     private final AnalysisRepository repository;

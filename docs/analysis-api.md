@@ -65,3 +65,7 @@ Erros tratados pela aplicação seguem ProblemDetail. Uma rejeição antes do co
 ### Busca de frames na interface • etapa 2.11
 
 GET /{analysisId}/frames também aceita dois parâmetros opcionais. O parâmetro q busca um trecho de classe qualificada e método, sem distinguir maiúsculas de minúsculas, com até 160 caracteres. hideFrameworks=true exclui a categoria FRAMEWORK. O servidor combina essas condições com os filtros anteriores antes de paginar. O id continua sendo o ordinal do frame na análise completa.
+
+## Pilhas sem cabeçalho
+
+No parser 1.1.0, PARTIAL com MISSING_HEADER retorna `exceptions: []`, `exceptionCount: 0` e `deepestCauseLine: null`. A paginação de frames continua disponível. Nesse caso, headerLine identifica a linha do primeiro frame válido. O campo opcional hiddenCount de cada aviso HIDDEN_FRAMES informa a quantidade ocultada pela IDE naquela linha, excluída de frameCount.

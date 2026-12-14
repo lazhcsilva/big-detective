@@ -12,6 +12,7 @@ import { Frames } from './Frames'
 const SourceEditor = lazy(() => import('./SourceEditor'))
 const warningLabels: Record<string, string> = {
   NO_EXCEPTION: 'Nenhuma exceção identificada', LIMIT_REACHED: 'Limite de processamento atingido',
+  MISSING_HEADER: 'Pilha sem cabeçalho de exceção', HIDDEN_FRAMES: 'Frames ocultos pela IDE',
   MASKED_LINE: 'Linha mascarada', CIRCULAR_REFERENCE: 'Referência circular', MULTIPLE_ROOTS: 'Outra exceção principal',
   INVALID_RELATION: 'Relação incompleta ou inválida', MALFORMED_FRAME: 'Frame incompleto ou inválido',
   INVALID_OMISSION: 'Abreviação não resolvida', UNRECOGNIZED_LINE: 'Linha não reconhecida',
@@ -103,6 +104,8 @@ function Workspace({ selection, data, archived }: { selection: Selection, data: 
   const panel = useRef<HTMLDivElement>(null)
   const frames = useRef<HTMLDivElement>(null)
   const { summary } = data
+  const headerless = summary.frameCount > 0 && !data.exceptions.length
+  const hidden = data.warnings.reduce((sum, warning) => sum + (warning.hiddenCount ?? 0), 0)
   const deepest = data.exceptions.find(e => e.headerLine === data.deepestCauseLine)
   const app = useQuery({
     queryKey: ['applicationCount', selection.id, selection.trace, selection.analysis],
@@ -121,9 +124,11 @@ function Workspace({ selection, data, archived }: { selection: Selection, data: 
   }
   return <>
     <div className="analysis-intro">
-      <div className="analysis-bar"><small><GitFork size={15}/> {deepest?.depth ? 'Causa mais profunda registrada' : 'Exceção principal'}</small>
+      <div className="analysis-bar"><small><GitFork size={15}/> {headerless ? 'Pilha de chamadas' : deepest?.depth ? 'Causa mais profunda registrada' : 'Exceção principal'}</small>
         <span className={'analysis-badge ' + summary.status}>{statuses[summary.status]}</span></div>
-      <h1>{deepest?.simpleName ?? 'Formato não reconhecido'}</h1>
+      <h1>{headerless ? 'Pilha sem cabeçalho de exceção' : deepest?.simpleName ?? 'Formato não reconhecido'}</h1>
+      {headerless && <p>Você pode explorar as chamadas abaixo. Para identificar a exceção, anexe também a linha com o tipo e a mensagem.</p>}
+      {hidden > 0 && <p>{hidden} {hidden === 1 ? 'frame oculto' : 'frames ocultos'} pela IDE. A lista inclui apenas as chamadas disponíveis.</p>}
       {deepest?.message && <p>{deepest.message}</p>}
       <p className="analysis-revision">Revisão <code>{summary.revision}</code> · Parser {summary.parserVersion} · {new Date(summary.createdAt).toLocaleString('pt-BR')}</p>
     </div>
@@ -136,7 +141,7 @@ function Workspace({ selection, data, archived }: { selection: Selection, data: 
     {data.warnings.length > 0 && <details className="analysis-warnings" open={summary.status === 'UNRECOGNIZED'}>
       <summary>{summary.warningCount} {summary.warningCount === 1 ? 'aviso' : 'avisos'} de interpretação</summary>
       {data.warnings.map((w, i) => <button key={i} onClick={() => showOriginal(w.traceLine)}>
-        Linha {w.traceLine} · {warningLabels[w.code] ?? w.code}
+        Linha {w.traceLine} · {warningLabels[w.code] ?? w.code}{w.hiddenCount && ' · ' + w.hiddenCount}
       </button>)}
     </details>}
     <div className="analysis-tabs" ref={panel}>
@@ -145,8 +150,8 @@ function Workspace({ selection, data, archived }: { selection: Selection, data: 
       {item && !archived && <button aria-pressed={tab === 'source'} onClick={() => setTab('source')}><CodeXml size={17}/>Código</button>}
     </div>
     <div hidden={tab !== 'analysis'}>
-      {data.exceptions.length ? <div className="analysis-grid">
-        <Chain data={data} selected={selected} select={select} original={showOriginal}/>
+      {data.exceptions.length || headerless ? <div className={headerless ? undefined : "analysis-grid"}>
+        {!headerless && <Chain data={data} selected={selected} select={select} original={showOriginal}/>}
         <div ref={frames}><Frames key={selected ?? 'all'} {...selection} headerLine={selected} archived={archived}
           clear={() => setSelected(undefined)} original={showOriginal}
           source={frame => { setItem(frame); setTab('source'); panel.current?.scrollIntoView({ block: 'start' }) }}/></div>

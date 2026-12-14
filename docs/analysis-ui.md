@@ -28,3 +28,16 @@ O exemplo exercita três exceções, seis frames e uma referência da aplicaçã
 ## Testes
 
 Com os builds de backend e frontend prontos, Node 22, Chrome e Docker disponíveis, execute `python3 scripts/validate-phase-one.py --analysis` na raiz. Esse modo usa uma cópia Git local sem checkout do HEAD do projeto, um PostgreSQL temporário e portas independentes. O instalador temporário do Playwright pode consultar o npm. Os dados são sintéticos. O teste cobre 1366 e 390 pixels. O comando sem a opção continua executando a regressão da Fase 1.
+
+## IntelliJ Copy Stack • etapa 2.11.1
+
+Cole a pilha diretamente em **Anexar stack trace**. Se o anexo já existe, abra **Ver análise** e use **Reprocessar** com o backend atualizado. O histórico mantém o resultado anterior.
+
+```text
+at java.util.Optional.orElseThrow(Optional.java:403)
+at example.OrderService.findById(OrderService.java:52)
+12 hidden frames
+at example.OrderService$$SpringCGLIB$$0.findById(<generated>:-1)
+```
+
+O resultado esperado é uma pilha sem cabeçalho, com três chamadas disponíveis e doze ocultas. A análise parcial permite navegar pelos frames. Para identificar a exceção, anexe o stack trace completo com o cabeçalho original.

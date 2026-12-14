@@ -39,7 +39,7 @@ function FrameRow({ item, original, source, archived }: Pick<Props, 'original' |
     </summary>
     <div className="frame-detail">
       <code>{item.moduleName && item.moduleName + '/'}{item.className}.{item.methodName}</code>
-      <p>Exceção na linha {item.headerLine} · Posição {item.position} · {item.reasons.map(r => reasons[r] ?? r).join(' · ')}</p>
+      <p>Chamada na linha {item.traceLine} · Posição {item.position} · {item.reasons.map(r => reasons[r] ?? r).join(' · ')}</p>
       {item.matchedPrefix && <p>Prefixo correspondente: <code>{item.matchedPrefix}</code></p>}
       {item.relativePath && <p>{item.relativePath}</p>}
       {!canRead && <p>{archived ? 'Projeto arquivado.' : unavailable[item.sourceStatus] ?? 'Código indisponível.'}</p>}

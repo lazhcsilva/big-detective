@@ -7,6 +7,7 @@ final class JavaTraceSyntax {
     }
 
     static final int MAX_LINE_LENGTH = 16_384;
+    static final Pattern HIDDEN = Pattern.compile("([1-9][0-9]{0,9})\\h++hidden\\h++frames?\\h*+");
     static final Pattern FRAME_PREFIX = Pattern.compile("at(?:\\h|$)");
 
     static boolean isCauseMarker(String line) {

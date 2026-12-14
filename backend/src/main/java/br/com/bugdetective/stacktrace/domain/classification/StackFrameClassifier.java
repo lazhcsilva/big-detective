@@ -43,7 +43,7 @@ public final class StackFrameClassifier {
     }
 
     public List<ClassifiedFrame> classify(StackTraceAnalysis analysis) {
-        return analysis.exceptions().stream()
+        return analysis.frameGroups().stream()
                 .flatMap(e -> e.frames().stream().map(frame -> classify(e.headerLine(), frame))).toList();
     }
 
