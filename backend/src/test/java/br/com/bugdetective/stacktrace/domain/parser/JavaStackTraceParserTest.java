@@ -185,6 +185,22 @@ class JavaStackTraceParserTest {
         assertThat(result.warnings().getLast().code()).isEqualTo(Code.LIMIT_REACHED);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {8, 11, 17, 21})
+    void readsJvmPrintStackTrace(int version) throws IOException {
+        try (var input = Objects.requireNonNull(getClass().getResourceAsStream("/jvm/java-" + version + ".txt"))) {
+            var result = parser.parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+            assertThat(result.status()).isEqualTo(AnalysisStatus.COMPLETE);
+            assertThat(result.exceptions()).extracting(ParsedException::relation)
+                    .containsExactly(ExceptionRelation.ROOT, ExceptionRelation.SUPPRESSED, ExceptionRelation.CAUSE);
+            var cause = result.deepestCause().orElseThrow();
+            assertThat(cause.qualifiedName()).isEqualTo("java.lang.NullPointerException");
+            assertThat(cause.frames().getFirst().moduleName()).isEqualTo(version == 8 ? null : "java.base");
+            assertThat(cause.frames().get(1).source().lineNumber()).isEqualTo(6);
+            assertThat(result.countFrames(StackFrame.Origin.EXPLICIT)).isEqualTo(5);
+        }
+    }
+
     private String fixture(String name) throws IOException {
         try (var input = Objects.requireNonNull(getClass().getResourceAsStream("/stacktrace/" + name + ".txt"))) {
             return new String(input.readAllBytes(), StandardCharsets.UTF_8);

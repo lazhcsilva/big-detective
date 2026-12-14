@@ -1,10 +1,17 @@
 # Bug Detective
 
-Base local para investigação de bugs Java. A interface inclui início, projetos e investigações. Projetos permite cadastro, edição, arquivamento e registro de versões. Investigações permite cadastrar casos, editar relatos, acompanhar estados e anexar stack traces. O indicador no cabeçalho consulta a saúde da API a cada 30 segundos e permite verificação manual.
+Aplicação local para investigar bugs Java. A versão 0.2.0 interpreta stack traces, organiza exceções e classifica chamadas. A consulta ao código usa uma revisão Git autorizada. O resultado descreve evidências e não comprova a causa do bug.
 
-## Fase 1 • Gestão de investigações
+## Primeira investigação
 
-O fluxo disponível cobre projeto, versão, relato, anexos, estados e dashboard. A interpretação automática começa na Fase 2. Consulte o [relatório de validação](docs/phase-one-validation.md), o [guia de anexos](docs/stack-traces.md) e a [arquitetura](docs/architecture.md).
+1. Cadastre o projeto e seus pacotes Java em **Projetos**. Selecione **Usar Git** para registrar a revisão.
+2. Em **Investigações**, crie o caso, use **Anexar stack trace** e clique em **Interpretar stack trace**. O botão **Iniciar** apenas altera o estado do caso.
+3. Selecione uma exceção ou filtre os frames. Use **Original** para conferir a evidência e **Ver código** quando houver uma linha verificada.
+4. Para aplicar configurações novas, clique em **Reprocessar**. O histórico conserva a análise anterior.
+
+Consulte os [exemplos de análise](docs/analysis-ui.md), a [matriz Java legado](docs/legacy-java-scenarios.md), o [contrato HTTP](docs/analysis-api.md) e a [arquitetura](docs/architecture.md). Os relatórios de [Fase 1](docs/phase-one-validation.md) e [Fase 2](docs/phase-two-validation.md) descrevem a cobertura.
+
+**Uso local.** Mantenha API e frontend em loopback. Não há login. Autorize apenas diretórios permitidos e remova dados privados antes de anexar logs. O mascaramento é parcial. A aplicação não envia código para serviços de IA.
 
 ## Execução local
 
@@ -49,7 +56,7 @@ export PATH="$PWD/.tools/node_modules/.bin:$PATH"
 (cd frontend && npm ci && npm test && npm run build)
 ```
 
-Para executar o fluxo de navegador em ambiente isolado após os builds, rode `python3 scripts/validate-phase-one.py` mantendo o PATH acima. Requer Python 3, Google Chrome, Docker e acesso ao npm. Consulte o [roteiro de validação](docs/phase-one-validation.md) antes de executar.
+Para executar o fluxo de navegador em ambiente isolado após os builds, rode `python3 scripts/validate-phase-one.py` e depois `python3 scripts/validate-phase-one.py --analysis` mantendo o PATH acima. Requer Python 3, Google Chrome, Docker e acesso ao npm. Consulte o [roteiro de validação](docs/phase-one-validation.md) antes de executar.
 
 Com os dois serviços ativos, `curl -fsS http://127.0.0.1:5173/actuator/health` deve retornar status UP.
 
@@ -65,7 +72,7 @@ O cliente em frontend/src/services/http.ts obtém o token CSRF antes das escrita
 
 ## Dashboard
 
-Abra o [Dashboard](http://127.0.0.1:5173/dashboard) pelo menu ou pela página inicial. Após atualizar o código da etapa 1.9, reinicie o backend para registrar GET /api/v1/dashboard. Não há nova migração.
+Abra o [Dashboard](http://127.0.0.1:5173/dashboard) pelo menu ou pela página inicial.
 
 A consulta retorna activeProjects, investigations (created, inProgress, completed, cancelled) e recent (até cinco investigações ordenadas por criação). O total soma os quatro estados. Projetos arquivados ficam fora do indicador de projetos ativos. Suas investigações continuam no histórico até serem arquivadas individualmente. Uma investigação concluída não implica diagnóstico confirmado.
 

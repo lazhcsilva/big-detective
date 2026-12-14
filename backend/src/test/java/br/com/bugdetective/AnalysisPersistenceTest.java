@@ -86,10 +86,23 @@ class AnalysisPersistenceTest {
                 VALUES (?, ?, ?, true, now())
                 """, trace, investigation, "Error\r\n***");
         legacy.target("5").load().migrate();
+        UUID analysis = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO legacy_trace.stack_trace_analysis(id, stack_trace_id, project_version_id, request_id,
+                    revision, parser_version, application_packages, created_at, status, exception_count, frame_count, warning_count)
+                VALUES (?, ?, ?, ?, 'v1', '1.0.0', 'com.loja', now(), 'PARTIAL', 1, 0, 1)
+                """, analysis, trace, version, trace);
+        var upgrade = legacy.target("6").load();
+        assertThat(upgrade.migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(upgrade.migrate().migrationsExecuted).isZero();
+        assertThat(jdbc.queryForObject("SELECT application_packages FROM legacy_trace.project WHERE id = ?",
+                String.class, project)).isNull();
+        assertThat(jdbc.queryForObject("SELECT application_packages FROM legacy_trace.stack_trace_analysis WHERE id = ?",
+                String.class, analysis)).isEqualTo("com.loja");
         assertThat(jdbc.queryForObject("SELECT content FROM legacy_trace.stack_trace WHERE id = ? AND redacted",
                 String.class, trace)).isEqualTo("Error\r\n***");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM legacy_trace.stack_trace_analysis WHERE stack_trace_id = ?",
-                Long.class, trace)).isZero();
+                Long.class, trace)).isOne();
     }
 
     @Test

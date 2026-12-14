@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "br.com.bugdetective"
-version = "0.2.0-SNAPSHOT"
+version = "0.2.0"
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 
