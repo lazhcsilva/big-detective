@@ -201,6 +201,8 @@ public final class GitRevisionSources implements RevisionSources {
             } catch (UncheckedIOException failure) {
                 throw failure.getCause();
             }
+            var levels = new HashMap<String, Integer>();
+            discovery.modules().forEach(module -> levels.put(module.key(), module.javaLevel()));
             var units = new ArrayList<Unit>();
             int candidates = 0;
             int files = 0;
@@ -220,7 +222,7 @@ public final class GitRevisionSources implements RevisionSources {
                     units.clear();
                     size = 0;
                 }
-                units.add(new Unit(source, text.digest(), request.encoding(), text.value()));
+                units.add(new Unit(source, text.digest(), request.encoding(), text.value(), levels.get(source.module())));
                 size += text.size();
                 total += text.size();
                 files++;

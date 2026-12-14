@@ -8,7 +8,7 @@
 2. Abrir o commit pelo identificador recebido. HEAD, nomes de branch, tags anotadas e referências abreviadas não são aceitos como substitutos. Conferir o ID Git dos objetos lidos. Falhas no commit ou na árvore interrompem a operação.
 3. Enumerar arquivos regulares e executáveis da árvore. Ignorar links e submódulos. Entregar caminhos e descritores à [descoberta da 3.2](project-discovery.md). Por padrão o chamador deve usar includeTests=false. Para incluir testes, usar true.
 4. Decodificar os descritores e fontes com a codificação da solicitação. O padrão é UTF-8 estrito. LATIN1 e WINDOWS_1252 exigem seleção explícita para a revisão inteira. Conteúdo com NUL ou codificação inválida gera INVALID_ENCODING. Objetos de arquivo inacessíveis ou com integridade inválida geram UNAVAILABLE. Nunca completar a leitura com o diretório de trabalho.
-5. Consumir os lotes em ordem de caminho. Cada unidade contém módulo, raiz, escopo, caminho, codificação, texto e SHA-256 dos bytes originais. O consumidor deve liberar o lote após processá-lo e descartar resultados provisórios se a execução lançar exceção.
+5. Consumir os lotes em ordem de caminho. Cada unidade contém módulo, nível Java para o [parser](java-source-parser.md), raiz, escopo, caminho, codificação, texto e SHA-256 dos bytes originais. O consumidor deve liberar o lote após processá-lo e descartar resultados provisórios se a execução lançar exceção.
 
 ## Orçamentos
 

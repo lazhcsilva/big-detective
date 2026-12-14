@@ -27,7 +27,11 @@ public interface RevisionSources {
         }
     }
 
-    record Unit(ProjectDiscovery.Source source, String sha256, Encoding encoding, String content) {
+    record Unit(ProjectDiscovery.Source source, String sha256, Encoding encoding, String content, Integer javaLevel) {
+        public Unit(ProjectDiscovery.Source source, String sha256, Encoding encoding, String content) {
+            this(source, sha256, encoding, content, null);
+        }
+
         @Override public String toString() { return "Unit[sha256=" + sha256 + "]"; }
     }
 
