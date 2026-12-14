@@ -40,3 +40,7 @@ As mensagens de exceções próprias são públicas. Use textos controlados sem 
 O parser 1.4.0 recebe o texto tratado. StackFrameClassifier aplica os pacotes do projeto e FrameRelevanceEvaluator registra os motivos da prioridade. FrameInspectionService consulta os objetos da revisão Git local pelo JGit sem executar o projeto. StackTraceAnalysisService verifica o contexto antes de salvar o resultado em transação. A leitura Git fica fora da transação de gravação.
 
 O histórico usa JdbcTemplate e conserva versões, pacotes, frames e avisos. A API de código revalida o projeto, o escopo atual e a referência salva. Somente RESOLVED pode fornecer conteúdo. A tela React consulta detalhes e páginas separadamente. Consulte [persistência](analysis-persistence.md), [resolução](source-resolution.md) e [API](analysis-api.md).
+
+## Evolução planejada • Fase 3
+
+O [contrato de indexação](source-index.md) separa o catálogo de símbolos por revisão do grafo de chamadas. O módulo proposto sourceindex dependerá da leitura autorizada de sourcecode. O grafo associará pontos de chamada aos símbolos e conservará a origem das evidências da pilha. Consulte o [plano de implementação](phase-three.md). A etapa 3.1 acrescenta exemplos e testes, sem mudar o esquema ou a API.

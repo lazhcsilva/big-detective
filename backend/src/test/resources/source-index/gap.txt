@@ -1,0 +1,3 @@
+at com.loja.PedidoService.finalizar(PedidoService.java:13)
+4 hidden frames
+at com.loja.PedidoBean.confirmar(PedidoBean.java:10)

@@ -13,6 +13,10 @@ Consulte os [exemplos de análise](docs/analysis-ui.md), a [matriz Java legado](
 
 **Uso local.** Mantenha API e frontend em loopback. Não há login. Autorize apenas diretórios permitidos e remova dados privados antes de anexar logs. O mascaramento é parcial. A aplicação não envia código para serviços de IA.
 
+## Fase 3 em planejamento
+
+O [plano da versão 0.3.0](docs/phase-three.md) organiza 20 etapas de análise estática e grafo. A [especificação 3.1](docs/source-index.md) define os contratos e exemplos de teste. A indexação ainda não está disponível na interface.
+
 ## Execução local
 
 Use Bash, OpenSSL, JDK 21, Docker com Compose e Node 22.12+ com npm. O Gradle Wrapper acompanha o projeto. A primeira execução precisa de internet para baixar dependências.
