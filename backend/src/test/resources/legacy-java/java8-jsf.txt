@@ -1,0 +1,10 @@
+14:03:22,160 ERROR [javax.enterprise.resource.webcontainer.jsf.application] (default task-1) javax.faces.FacesException: Falha ao confirmar pedido
+    at com.sun.faces.application.ActionListenerImpl.processAction(ActionListenerImpl.java:118)
+    at org.primefaces.component.commandbutton.CommandButton.broadcast(CommandButton.java:54)
+    at javax.faces.webapp.FacesServlet.service(FacesServlet.java:659)
+    at io.undertow.servlet.handlers.ServletHandler.handleRequest(ServletHandler.java:85)
+Caused by: java.lang.IllegalStateException: Pedido sem itens
+    at com.loja.PedidoBean.confirmar(PedidoBean.java:3)
+    at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    at java.lang.reflect.Method.invoke(Method.java:498)
+    ... 2 more

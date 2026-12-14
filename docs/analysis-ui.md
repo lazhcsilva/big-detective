@@ -83,3 +83,5 @@ javax.ejb.EJBException: Falha ao consultar pedido
 ```
 
 A lista começa com cinco frames. **Ocultar frameworks** mantém o serviço e o proxy Weld. Expanda o proxy para conferir o motivo da classificação. **Só aplicação** mantém apenas OrderServiceImpl.getOrder. A consulta ao código continua condicionada à resolução da revisão e da linha.
+
+Para testar uma investigação ponta a ponta, consulte a [matriz de cenários Java legado](legacy-java-scenarios.md).

@@ -1,0 +1,5 @@
+Thread [default task-1] (Suspended)
+    com.loja.PedidoDAO.inserir(Pedido) line: 3
+    com.loja.PedidoService.salvar(Pedido) line: not available
+    PedidoBean.confirmar() line: 3
+    com.loja.PedidoBean.confirmar() line: 3
