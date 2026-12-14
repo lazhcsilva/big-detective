@@ -23,7 +23,7 @@ No módulo negocio, buscar(Long) e buscar(String) têm assinaturas diferentes. U
 
 [MethodResolution](../backend/src/main/java/br/com/bugdetective/sourceindex/domain/model/MethodResolution.java) valida os candidatos no mesmo índice e exige um código de motivo. RESOLVED requer uma declaração com assinatura canônica. POSSIBLE mantém um ou mais candidatos distintos. UNRESOLVED não cria destino fictício. OBSERVED pertence às evidências da investigação e será associado à pilha separadamente.
 
-A camada de domínio valida a estrutura dos dados. A integração com JavaParser começa na 3.5. A extração e a comprovação semântica dos tipos e dos destinos virão nas etapas seguintes.
+A camada de domínio valida a estrutura dos dados. A [etapa 3.5](java-source-parser.md) integra o JavaParser. A extração e a comprovação semântica dos tipos e dos destinos virão nas etapas seguintes.
 
 Execute os [testes de domínio](../backend/src/test/java/br/com/bugdetective/sourceindex/SourceSymbolsTest.java) em backend com JDK 21 e dependências em cache.
 

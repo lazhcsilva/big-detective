@@ -66,6 +66,7 @@ class GitRevisionSourcesTest {
         assertThat(result.files()).isEqualTo(2);
         assertThat(result.discovery().modules().getFirst().javaLevel()).isEqualTo(8);
         assertThat(units).extracting(Unit::content).containsExactly("original", "second");
+        assertThat(units).extracting(Unit::javaLevel).containsExactly(8, null);
         assertThat(units.getFirst().toString()).doesNotContain("original");
         assertThat(reader.read(new Request(root.toString(), sha, Map.of(), null, true), ignored -> {}).files()).isEqualTo(3);
     }
