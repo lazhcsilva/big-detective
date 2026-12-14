@@ -42,7 +42,9 @@ function FrameRow({ item, original, source, archived }: Pick<Props, 'original' |
       <p>Chamada na linha {item.traceLine} · Posição {item.position} · {item.reasons.map(r => reasons[r] ?? r).join(' · ')}</p>
       {item.matchedPrefix && <p>Prefixo correspondente: <code>{item.matchedPrefix}</code></p>}
       {item.relativePath && <p>{item.relativePath}</p>}
-      {!canRead && <p>{archived ? 'Projeto arquivado.' : unavailable[item.sourceStatus] ?? 'Código indisponível.'}</p>}
+      {!canRead && <p>{archived ? 'Projeto arquivado.' : !item.className.includes('.')
+        ? 'Classe sem pacote. Para localizar o código, copie a pilha com os nomes completos das classes.'
+        : unavailable[item.sourceStatus] ?? 'Código indisponível.'}</p>}
       <div className="analysis-tools">
         <button className="analysis-btn" onClick={() => original(item.traceLine)}>Original · linha {item.traceLine}</button>
         {item.markerLine && <button className="analysis-btn" onClick={() => original(item.markerLine!)}>Abreviação · linha {item.markerLine}</button>}

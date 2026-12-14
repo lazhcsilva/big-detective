@@ -41,3 +41,16 @@ at example.OrderService$$SpringCGLIB$$0.findById(<generated>:-1)
 ```
 
 O resultado esperado é uma pilha sem cabeçalho, com três chamadas disponíveis e doze ocultas. A análise parcial permite navegar pelos frames. Para identificar a exceção, anexe o stack trace completo com o cabeçalho original.
+
+## Eclipse JDT • etapa 2.11.2
+
+No Debug do Eclipse, copie uma pilha por vez e use **Anexar stack trace**. Escolha **Interpretar stack trace** ou **Reprocessar** para um anexo anterior. Exemplo sintético para uma investigação com a revisão Git do próprio Bug Detective e o pacote br.com.bugdetective configurado.
+
+```text
+Thread [main] (Suspended)
+    PedidoDAO.salvar(Pedido) line: 185
+    br.com.bugdetective.BugDetectiveApplication.main(String[]) line: 10
+    Integer.parseInt(String, int) line: not available
+```
+
+A análise parcial preserva três chamadas. A primeira não informa o pacote. Na segunda, **Ver código** depende de a revisão conter a classe e a linha indicadas. A terceira não informa a linha Java. Use **Original** para conferir os parâmetros e a numeração física do anexo. A integração lê texto colado, sem conexão direta com o Eclipse.
