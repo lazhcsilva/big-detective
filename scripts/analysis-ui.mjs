@@ -124,6 +124,31 @@ at example.Service$$SpringCGLIB$$0.findById(<generated>:-1)
   assert.match(await page.locator('mark').innerText(), /main.*line: 10/)
   await page.getByRole('link', { name: 'Voltar à investigação' }).click()
   await button('Anexar stack trace')
+  await page.locator('.trace-input').fill([
+    '10:22:33,120 ERROR [org.jboss.as.ejb3.invocation] (default task-1) WFLYEJB0034: Falha: javax.ejb.EJBException: teste',
+    '    at deployment.demo-1.0.ear.app.war//br.com.bugdetective.BugDetectiveApplication.main(BugDetectiveApplication.java:10)',
+    '    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.Exemplo.run(Exemplo.java:14)',
+    '10:22:33,122 ERROR [org.jboss.as.ejb3.invocation] (default task-2) java.lang.Error: outro',
+    '    at exemplo.Outra.run(Outra.java:2)',
+  ].join('\n'))
+  await button('Salvar anexo')
+  await button('Interpretar stack trace')
+  await page.getByRole('heading', { name: 'EJBException', exact: true }).waitFor()
+  await page.locator('.frame-card').first().waitFor()
+  assert.equal(await page.locator('.frame-card').count(), 2)
+  await page.locator('.frame-card summary').nth(1).click()
+  await visible('org.jboss.as.ejb3@26.1.3.Final')
+  await page.locator('.frame-card summary').first().click()
+  await visible('deployment.demo-1.0.ear.app.war')
+  await checkWidth()
+  await button('Ver código')
+  await page.locator('.verified-line').first().waitFor()
+  await button('Análise')
+  await page.locator('.analysis-warnings summary').click()
+  await button('Linha 4 · Outro evento de log encontrado. Anexe o próximo evento separadamente.')
+  assert.match(await page.locator('mark').innerText(), /default task-2/)
+  await page.getByRole('link', { name: 'Voltar à investigação' }).click()
+  await button('Anexar stack trace')
   await page.locator('.trace-input').fill('sem estrutura')
   await button('Salvar anexo')
   await button('Interpretar stack trace')

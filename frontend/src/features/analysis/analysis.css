@@ -74,7 +74,7 @@ main:has(.analysis-page) { margin-block:32px; }
 .frame-priority.MEDIUM { color:#ffc079; }
 .frame-priority.LOW { color:#a9d2ff; }
 .frame-detail { padding:12px; background:#0c131c; border-radius:8px; margin-bottom:12px; }
-.frame-detail code { font-size:12px; }
+.frame-detail code { overflow-wrap:anywhere; font-size:12px; }
 .frame-detail p, .frame-detail .analysis-tools { margin-top:7px; }
 .analysis-original { overflow:auto; max-height:65vh; white-space:pre; background:#0c1118; padding:16px; font:13px/1.8 'JetBrains Mono',monospace; margin-top:12px; tab-size:4; }
 .analysis-original mark { color:var(--mint); background:#204239; }

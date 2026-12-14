@@ -10,6 +10,8 @@ public final class JavaStackFrameParser {
     private static final Pattern FRAME = Pattern.compile(
             "\\h*+at\\h++([^()\\s]++)\\(([^()\\r\\n]++)\\)\\h*+");
     private static final Pattern SOURCE = Pattern.compile("([^:/\\\\\\s\\p{Cntrl}]++)(?::([0-9]++))?");
+    private static final Pattern SERVER_MODULE = Pattern.compile(
+            "[a-zA-Z0-9_][a-zA-Z0-9_.-]*+(?::[a-zA-Z0-9_+.-]++)?(?:@[a-zA-Z0-9._+~-]++)?");
     private static final Pattern VERSION = Pattern.compile("[a-zA-Z0-9._+~-]++");
 
     public boolean isFrameLine(String line) {
@@ -28,12 +30,13 @@ public final class JavaStackFrameParser {
             return EclipseStackFrameParser.parse(line, traceLine, position);
         }
         String call = frame.group(1);
-        int slash = call.indexOf('/');
+        int slash = call.lastIndexOf('/');
         String module = slash < 0 ? null : call.substring(0, slash);
         int separator = call.lastIndexOf('.');
         if (separator <= slash + 1 || (module != null && !validModule(module))) {
             return Optional.empty();
         }
+        if (module != null && module.endsWith("/")) module = module.substring(0, module.length() - 1);
         String className = call.substring(slash + 1, separator);
         String method = call.substring(separator + 1);
         if (!JavaTraceSyntax.isJavaName(className) || !validMethod(method)) {
@@ -73,6 +76,14 @@ public final class JavaStackFrameParser {
     }
 
     private static boolean validModule(String module) {
+        int separator = module.indexOf('/');
+        String loader = separator < 0 ? module : module.substring(0, separator);
+        if (separator >= 0 || loader.startsWith("deployment.") || loader.contains(":")) {
+            if (!SERVER_MODULE.matcher(loader).matches() || loader.contains("..") || loader.endsWith(".")) return false;
+            if (separator < 0 || separator == module.length() - 1) return true;
+            if (!loader.startsWith("deployment.") || module.lastIndexOf('/') != separator) return false;
+            module = module.substring(separator + 1);
+        }
         int at = module.indexOf('@');
         return at < 0 ? JavaTraceSyntax.isJavaName(module)
                 : JavaTraceSyntax.isJavaName(module.substring(0, at))

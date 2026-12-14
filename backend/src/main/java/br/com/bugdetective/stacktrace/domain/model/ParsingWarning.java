@@ -5,7 +5,7 @@ import java.util.Objects;
 public record ParsingWarning(Code code, int traceLine, Integer hiddenCount) {
     public enum Code {
         MISSING_HEADER, HIDDEN_FRAMES, NO_EXCEPTION, LIMIT_REACHED, MASKED_LINE, CIRCULAR_REFERENCE, MULTIPLE_ROOTS, MULTIPLE_THREADS,
-        INVALID_RELATION, MALFORMED_FRAME, INVALID_OMISSION, UNRECOGNIZED_LINE
+        NEXT_LOG_EVENT, INVALID_RELATION, MALFORMED_FRAME, INVALID_OMISSION, UNRECOGNIZED_LINE
     }
 
     public ParsingWarning(Code code, int traceLine) {

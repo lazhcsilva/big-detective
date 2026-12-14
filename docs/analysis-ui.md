@@ -54,3 +54,17 @@ Thread [main] (Suspended)
 ```
 
 A análise parcial preserva três chamadas. A primeira não informa o pacote. Na segunda, **Ver código** depende de a revisão conter a classe e a linha indicadas. A terceira não informa a linha Java. Use **Original** para conferir os parâmetros e a numeração física do anexo. A integração lê texto colado, sem conexão direta com o Eclipse.
+
+## WildFly e JBoss • etapa 2.11.3
+
+Anexe este exemplo sintético em uma investigação do próprio Bug Detective, com revisão Git e prefixo br.com.bugdetective configurados. Para um anexo existente, use **Reprocessar** após atualizar o backend.
+
+```text
+10:22:33,120 ERROR [org.jboss.as.ejb3.invocation] (default task-1) WFLYEJB0034: Falha: javax.ejb.EJBException: teste
+    at deployment.demo-1.0.ear.app.war//br.com.bugdetective.BugDetectiveApplication.main(BugDetectiveApplication.java:10)
+    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.Exemplo.run(Exemplo.java:14)
+10:22:33,122 ERROR [org.jboss.as.ejb3.invocation] (default task-2) java.lang.Error: outro
+    at exemplo.Outra.run(Outra.java:2)
+```
+
+A primeira pilha contém dois frames. Expanda cada um para consultar o deployment e o módulo. O aviso da linha 4 leva ao próximo evento no original. Para investigar esse outro evento, crie um anexo separado. A compatibilidade cobre texto colado, sem conexão ao servidor, importação de arquivos de log ou suporte a formatos personalizados.
