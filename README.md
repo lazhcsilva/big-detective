@@ -15,7 +15,7 @@ Consulte os [exemplos de análise](docs/analysis-ui.md), a [matriz Java legado](
 
 ## Fase 3 em planejamento
 
-O [plano da versão 0.3.0](docs/phase-three.md) organiza 20 etapas de análise estática e grafo. A [especificação 3.1](docs/source-index.md) define os contratos e exemplos de teste. A indexação ainda não está disponível na interface.
+O [plano da versão 0.3.0](docs/phase-three.md) organiza 20 etapas de análise estática e grafo. A [especificação 3.1](docs/source-index.md) define os contratos e exemplos de teste. A [descoberta de módulos da 3.2](docs/project-discovery.md) identifica estruturas Java no backend. A indexação ainda não está disponível na interface.
 
 ## Execução local
 
