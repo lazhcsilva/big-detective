@@ -1,5 +1,6 @@
 package br.com.bugdetective.stacktrace.application;
 
+import br.com.bugdetective.project.domain.model.Project;
 import br.com.bugdetective.stacktrace.domain.classification.StackFrameClassifier;
 
 import java.util.List;
@@ -14,6 +15,11 @@ public final class ProjectFrameClassifiers {
     public ProjectFrameClassifiers(Map<UUID, List<String>> projects) {
         classifiers = projects.entrySet().stream().collect(Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, entry -> new StackFrameClassifier(entry.getValue())));
+    }
+
+    public StackFrameClassifier forProject(Project project) {
+        return project.applicationPackages() == null ? forProject(project.id())
+                : new StackFrameClassifier(project.applicationPackages());
     }
 
     public StackFrameClassifier forProject(UUID projectId) {

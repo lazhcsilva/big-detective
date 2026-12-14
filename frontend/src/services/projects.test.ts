@@ -51,3 +51,24 @@ it('mantém o detalhe de conflito de revisão', async () => {
     status: 409, message: 'Revisão duplicada.',
   })
 })
+
+it('normaliza pacotes e preserva lista vazia explícita e herança', async () => {
+  const fetch = vi.fn().mockImplementation(async (url: string) => Response.json(
+    url.endsWith('/csrf') ? token : { ...input, id, createdAt, updatedAt: createdAt }))
+  vi.stubGlobal('fetch', fetch)
+  for (const [packageText, inheritPackages, expected] of [
+    [' com.loja \r\ncom.api\ncom.loja', false, ['com.loja', 'com.api']],
+    ['', false, []], ['com.api', true, undefined],
+  ] as const) {
+    await saveProject({ ...input, packageText, inheritPackages }, id)
+    const body = JSON.parse(fetch.mock.calls.at(-1)![1].body)
+    expect(body.applicationPackages).toEqual(expected)
+    expect(body.inheritPackages).toBe(inheritPackages)
+    expect(body.packageText).toBeUndefined()
+  }
+})
+
+it.each(['com.*', 'com..loja', '9app', 'a'.repeat(256), Array.from({ length: 51 }, (_, i) => 'pkg' + i).join('\n')])(
+  'rejeita prefixos inválidos e excesso de pacotes', packageText => {
+    expect(projectInput.safeParse({ ...input, packageText }).success).toBe(false)
+  })

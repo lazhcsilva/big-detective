@@ -86,9 +86,10 @@ public class FrameInspectionService {
         var trace = traces.get(investigationId, traceId);
         var context = investigations.context(investigationId);
         var analysis = parser.parse(trace.content());
-        var classifier = classifiers.forProject(context.projectId());
+        var project = context.archived() ? null : projects.get(context.projectId());
+        var classifier = project == null ? classifiers.forProject(context.projectId()) : classifiers.forProject(project);
         var frames = classifier.classify(analysis);
-        String directory = context.archived() ? null : projects.get(context.projectId()).sourcePath();
+        String directory = project == null ? null : project.sourcePath();
         return new Input(directory, context.revision(), analysis, classifier.applicationPackages(), frames,
                 analysis.deepestCause().map(ParsedException::headerLine).orElse(0));
     }
@@ -109,8 +110,10 @@ public class FrameInspectionService {
 
     boolean isCurrent(UUID investigationId, Input input) {
         var context = investigations.context(investigationId);
-        return !context.archived() && context.revision().equals(input.revision())
-                && Objects.equals(projects.get(context.projectId()).sourcePath(), input.directory());
+        if (context.archived() || !context.revision().equals(input.revision())) return false;
+        var project = projects.get(context.projectId());
+        return Objects.equals(project.sourcePath(), input.directory())
+                && classifiers.forProject(project).applicationPackages().equals(input.packages());
     }
 
     record Input(String directory, String revision, StackTraceAnalysis analysis, List<String> packages,

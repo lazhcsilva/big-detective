@@ -69,14 +69,14 @@ A classificação ocorre após a interpretação. O [classificador](../backend/s
 
 ### Pacotes de cada projeto
 
-A configuração é opcional. Para testar no IntelliJ, adicione aos argumentos de programa as propriedades abaixo, substituindo o UUID fictício pelo ID do projeto. Mantenha os argumentos existentes. A chave usa o ID do projeto, não o da versão ou da investigação.
+Em **Projetos → Editar**, salve um prefixo Java por linha. A lista do projeto substitui a configuração do servidor, inclusive quando vazia. Consulte [a precedência e os limites](projects.md#pacotes-da-aplicação). Para configurar um padrão opcional pelo IntelliJ, adicione aos argumentos de programa as propriedades abaixo, substituindo o UUID fictício pelo ID do projeto. Mantenha os argumentos existentes. A chave usa o ID do projeto, não o da versão ou da investigação.
 
 ```text
 --bugdetective.classification.projects.12345678-1234-1234-1234-123456789abc[0]=com.loja
 --bugdetective.classification.projects.12345678-1234-1234-1234-123456789abc[1]=br.erp
 ```
 
-Reinicie o backend para carregar alterações. Prefixos vazios, com segmentos ausentes, caminhos ou curingas impedem a inicialização. Sem configuração, apenas as regras internas se aplicam. Não registre nomes de pacotes privados no repositório. Não há leitura de diretórios, alteração do cadastro, rota HTTP ou filtro visual nesta etapa.
+Somente mudanças nos argumentos de inicialização exigem reiniciar o backend. Prefixos vazios, com segmentos ausentes, caminhos ou curingas impedem a inicialização. Sem configuração, apenas as regras internas se aplicam. Não registre nomes de pacotes privados no repositório.
 
 ### Ordem das regras
 

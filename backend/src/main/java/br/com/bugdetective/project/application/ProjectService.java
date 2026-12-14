@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -22,9 +23,14 @@ public class ProjectService {
 
     @Transactional
     public Project create(String name, String description, String path) {
+        return create(name, description, path, null);
+    }
+
+    @Transactional
+    public Project create(String name, String description, String path, List<String> packages) {
         String source = directories.validate(path);
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        return projects.save(new Project(UUID.randomUUID(), name.strip(), description, source, now, now, null));
+        return projects.save(new Project(UUID.randomUUID(), name.strip(), description, source, now, now, null, packages));
     }
 
     public ProjectRepository.Result search(String name, int page, int size) {
@@ -37,10 +43,17 @@ public class ProjectService {
 
     @Transactional
     public Project update(UUID id, String name, String description, String path) {
+        return update(id, name, description, path, null, false);
+    }
+
+    @Transactional
+    public Project update(UUID id, String name, String description, String path,
+                          List<String> packages, boolean inherit) {
         String source = directories.validate(path);
         Project current = projects.lockActive(id).orElseThrow(ProjectService::missing);
+        var selected = inherit ? null : packages == null ? current.applicationPackages() : packages;
         return projects.save(new Project(id, name.strip(), description, source, current.createdAt(),
-                Instant.now().truncatedTo(ChronoUnit.MICROS), null));
+                Instant.now().truncatedTo(ChronoUnit.MICROS), null, selected));
     }
 
     @Transactional

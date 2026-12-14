@@ -79,3 +79,10 @@ dialog.project-modal {
   dialog.project-modal { padding: 18px; }
   .project-modal input, .project-modal textarea { font-size: 16px; }
 }
+
+.package-mode, .project-packages { font-size: 13px; color: var(--muted); }
+.package-mode { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.project-packages { margin-bottom: 22px; }
+.project-packages strong { color: #e6edf3; }
+.project-packages > div { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.project-packages code { padding: 3px 8px; border-radius: 6px; background: #0d141e; max-width: 100%; }

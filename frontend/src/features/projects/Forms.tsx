@@ -44,9 +44,10 @@ export function Actions({ close, busy, label, danger }: Close & { busy: boolean,
 }
 
 export function ProjectForm({ project, close, saved }: Close & { project?: Project, saved: (item: Project) => void }) {
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
     resolver: zodResolver(projectInput),
-    defaultValues: { name: project?.name ?? '', sourcePath: project?.sourcePath ?? '', description: project?.description ?? '' },
+    defaultValues: { name: project?.name ?? '', sourcePath: project?.sourcePath ?? '', description: project?.description ?? '',
+      packageText: project?.applicationPackages.join('\n') ?? '', inheritPackages: project?.inheritPackages ?? true },
   })
   const mutation = useMutation({
     mutationFn: (input: Parameters<typeof saveProject>[0]) => saveProject(input, project?.id), onSuccess: saved,
@@ -58,6 +59,27 @@ export function ProjectForm({ project, close, saved }: Close & { project?: Proje
       <label>Diretório do código-fonte<input {...register('sourcePath')} placeholder="/caminho/absoluto/do/projeto" required/>
         <span>Use uma pasta dentro da raiz autorizada no backend.</span>
         {errors.sourcePath && <span role="alert">{errors.sourcePath.message}</span>}</label>
+      <label>Pacotes da aplicação
+        <textarea {...register('packageText', { onChange: () => setValue('inheritPackages', false) })}
+          rows={3} spellCheck={false} placeholder="br.com.exemplo" aria-label="Pacotes da aplicação"/>
+        <span>Um pacote por linha, sem .* no final. Os subpacotes já estão incluídos.</span>
+        {errors.packageText && <span role="alert">{errors.packageText.message}</span>}
+      </label>
+      <div className="package-mode">
+        {watch('inheritPackages') ? <>
+          <span>Usando o padrão do servidor.</span>
+          {project?.inheritPackages && project.applicationPackages.length > 0 &&
+            <button type="button" className="accent" onClick={() => setValue('inheritPackages', false)}>
+              Copiar para o projeto
+            </button>}
+        </> : <>
+          <span>{watch('packageText')?.trim() ? 'Configuração deste projeto.' : 'Sem pacotes da aplicação.'}</span>
+          <button type="button" className="accent" onClick={() => {
+            setValue('packageText', project?.inheritPackages ? project.applicationPackages.join('\n') : '', { shouldValidate: true })
+            setValue('inheritPackages', true)
+          }}>Usar padrão do servidor</button>
+        </>}
+      </div>
       <label>Descrição (opcional)<textarea {...register('description')} rows={3}/></label>
       <Failure error={mutation.error}/>
       <Actions close={close} busy={mutation.isPending} label={project ? 'Salvar alterações' : 'Cadastrar projeto'}/>

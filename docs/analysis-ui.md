@@ -10,7 +10,7 @@ Em **Investigações**, abra uma investigação ativa e anexe um stack trace aut
 
 ## Exemplo para o próprio Bug Detective
 
-Use apenas um projeto autorizado e uma versão criada por **Usar Git**. Confirme que a linha 10 de BugDetectiveApplication.java existe nessa revisão. No IntelliJ, preserve os argumentos atuais e adicione um espaço seguido de `--bugdetective.classification.projects.UUID_DO_PROJETO[0]=br.com.bugdetective`, substituindo UUID_DO_PROJETO pelo ID do projeto. Reinicie o backend. Para conferir o editor, interprete ou reprocesse o exemplo sintético abaixo.
+Use apenas um projeto autorizado e uma versão criada por **Usar Git**. Confirme que a linha 10 de BugDetectiveApplication.java existe nessa revisão. Em **Projetos → Editar**, informe `br.com.bugdetective` em **Pacotes da aplicação** e salve. Para conferir o editor, interprete ou reprocesse o exemplo sintético abaixo.
 
 ```text
 java.lang.IllegalStateException: Falha de inicialização

@@ -164,11 +164,26 @@ class StackTraceAnalysisApiTest {
                     .andExpect(jsonPath("$.content").value(CODE)).andExpect(jsonPath("$.relativePath").value(PATH))
                     .andExpect(jsonPath("$.lineNumber").value(2)).andExpect(jsonPath("$.revision").value(revision))
                     .andExpect(content().string(not(containsString(root.toString()))));
+            String projectUrl = "/api/v1/projects/" + PROJECT;
+            var changes = mapper.createObjectNode().put("name", "Loja").put("sourcePath", project.toString());
+            changes.putArray("applicationPackages").add("outro.pacote");
+            mvc.perform(put(projectUrl).with(csrf()).contentType("application/json").content(changes.toString()))
+                    .andExpect(status().isOk());
+            mvc.perform(get(source)).andExpect(status().isUnprocessableEntity());
+            String next = mvc.perform(post(base).with(csrf()).header("Idempotency-Key", UUID.randomUUID()))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
+            mvc.perform(get(next + "/frames?category=APPLICATION")).andExpect(jsonPath("$.total").value(0));
+            mvc.perform(get(detail + "/frames?category=APPLICATION")).andExpect(jsonPath("$.total").value(1));
+            changes.remove("applicationPackages");
+            changes.put("inheritPackages", true);
+            mvc.perform(put(projectUrl).with(csrf()).contentType("application/json").content(changes.toString()))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.applicationPackages[0]").value("com.loja"));
+            mvc.perform(get(source)).andExpect(status().isOk());
             jdbc.update("UPDATE project SET source_path = ? WHERE id = ?", outside.toString(), PROJECT);
             mvc.perform(get(source)).andExpect(status().isUnprocessableEntity())
                     .andExpect(content().string(not(containsString(outside.toString()))));
         } finally {
-            jdbc.update("UPDATE project SET source_path = NULL WHERE id = ?", PROJECT);
+            jdbc.update("UPDATE project SET source_path = NULL, application_packages = NULL WHERE id = ?", PROJECT);
         }
     }
 

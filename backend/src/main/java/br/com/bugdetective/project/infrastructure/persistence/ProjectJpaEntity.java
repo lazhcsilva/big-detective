@@ -24,6 +24,9 @@ public class ProjectJpaEntity {
     @Column(name = "source_path", columnDefinition = "text")
     public String sourcePath;
 
+    @Column(name = "application_packages", columnDefinition = "text")
+    public String applicationPackages;
+
     @Column(name = "created_at", nullable = false)
     public Instant createdAt;
 
