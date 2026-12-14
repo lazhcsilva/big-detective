@@ -13,6 +13,11 @@ const reasons: Record<string, string> = {
   VERIFIED_LINE: 'Linha verificada', RECONSTRUCTED: 'Frame reconstruído', UNKNOWN_ORIGIN: 'Origem desconhecida',
   INFRASTRUCTURE: 'Infraestrutura',
 }
+const generatedRules: Record<string, string> = {
+  WELD_PROXY: 'Proxy ou subclasse do Weld (CDI)', EJB_VIEW: 'Interface gerada pelo contêiner EJB',
+  HIBERNATE_PROXY: 'Proxy do Hibernate', CGLIB_PROXY: 'Proxy CGLIB', JDK_PROXY: 'Proxy dinâmico do JDK',
+  LAMBDA_CLASS: 'Classe gerada para uma expressão lambda',
+}
 const unavailable: Record<string, string> = {
   NOT_FOUND: 'Arquivo não localizado.', AMBIGUOUS: 'Há mais de um arquivo compatível.',
   INVALID_LINE: 'Linha ausente ou inválida.', VERSION_MISMATCH: 'Revisão não localizada no repositório.',
@@ -42,6 +47,7 @@ function FrameRow({ item, original, source, archived }: Pick<Props, 'original' |
       {item.moduleName && <p>{item.moduleName.startsWith('deployment.') ? 'Deployment' : 'Módulo'} · <code>{item.moduleName}</code></p>}
       <p>Chamada na linha {item.traceLine} · Posição {item.position} · {item.reasons.map(r => reasons[r] ?? r).join(' · ')}</p>
       {item.matchedPrefix && <p>Prefixo correspondente: <code>{item.matchedPrefix}</code></p>}
+      {item.category === 'GENERATED' && generatedRules[item.rule] && <p>{generatedRules[item.rule]}</p>}
       {item.relativePath && <p>{item.relativePath}</p>}
       {!canRead && <p>{archived ? 'Projeto arquivado.' : !item.className.includes('.')
         ? 'Classe sem pacote. Para localizar o código, copie a pilha com os nomes completos das classes.'

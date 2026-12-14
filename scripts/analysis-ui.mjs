@@ -127,7 +127,10 @@ at example.Service$$SpringCGLIB$$0.findById(<generated>:-1)
   await page.locator('.trace-input').fill([
     '10:22:33,120 ERROR [org.jboss.as.ejb3.invocation] (default task-1) WFLYEJB0034: Falha: javax.ejb.EJBException: teste',
     '    at deployment.demo-1.0.ear.app.war//br.com.bugdetective.BugDetectiveApplication.main(BugDetectiveApplication.java:10)',
-    '    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.Exemplo.run(Exemplo.java:14)',
+    '    at org.jboss.as.ejb3@26.1.3.Final//org.jboss.as.ejb3.tx.CMTTxInterceptor.processInvocation(CMTTxInterceptor.java:14)',
+    '    at javax.faces.webapp.FacesServlet.service(FacesServlet.java:38)',
+    '    at jakarta.persistence.EntityManager.flush(Unknown Source)',
+    '    at br.com.bugdetective.Pedido$Proxy$_$$_WeldClientProxy.salvar(Unknown Source)',
     '10:22:33,122 ERROR [org.jboss.as.ejb3.invocation] (default task-2) java.lang.Error: outro',
     '    at exemplo.Outra.run(Outra.java:2)',
   ].join('\n'))
@@ -135,9 +138,17 @@ at example.Service$$SpringCGLIB$$0.findById(<generated>:-1)
   await button('Interpretar stack trace')
   await page.getByRole('heading', { name: 'EJBException', exact: true }).waitFor()
   await page.locator('.frame-card').first().waitFor()
-  assert.equal(await page.locator('.frame-card').count(), 2)
+  assert.equal(await page.locator('.frame-card').count(), 5)
+  assert.equal(await page.locator('.frame-card .FRAMEWORK').count(), 3)
   await page.locator('.frame-card summary').nth(1).click()
   await visible('org.jboss.as.ejb3@26.1.3.Final')
+  await button('Ocultar frameworks')
+  await visible('(2)')
+  await page.locator('.frame-card summary').last().click()
+  await visible('Proxy ou subclasse do Weld (CDI)')
+  await button('Só aplicação')
+  await visible('(1)')
+  assert.equal(await page.locator('.frame-card .APPLICATION').count(), 1)
   await page.locator('.frame-card summary').first().click()
   await visible('deployment.demo-1.0.ear.app.war')
   await checkWidth()
@@ -145,7 +156,7 @@ at example.Service$$SpringCGLIB$$0.findById(<generated>:-1)
   await page.locator('.verified-line').first().waitFor()
   await button('Análise')
   await page.locator('.analysis-warnings summary').click()
-  await button('Linha 4 · Outro evento de log encontrado. Anexe o próximo evento separadamente.')
+  await button('Linha 7 · Outro evento de log encontrado. Anexe o próximo evento separadamente.')
   assert.match(await page.locator('mark').innerText(), /default task-2/)
   await page.getByRole('link', { name: 'Voltar à investigação' }).click()
   await button('Anexar stack trace')

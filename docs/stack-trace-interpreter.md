@@ -148,3 +148,14 @@ ServerLog reconhece o formato textual com data e hora opcionais, nível, [logger
 Depois do início de uma pilha, uma linha prefixada só continua o evento se pertencer ao mesmo logger e thread e começar com at, Caused by, Suppressed ou reticências. Outro evento interrompe a leitura e gera NEXT_LOG_EVENT na linha correspondente. O resultado é parcial. Essa regra conservadora pode separar mensagens multilinha. Sem prefixo, não há garantia de isolamento entre requisições intercaladas. Prefira um incidente por anexo.
 
 O campo moduleName conserva o identificador sem as barras finais, inclusive a versão em org.jboss.as.ejb3@26.1.3.Final, o slot em org.jboss.logging:main e o subdeployment em deployment.loja.ear.web.war. Em deployment.app.war/jdk.proxy11, mantém ambos os componentes. O prefixo é metadado e não participa da busca de arquivos. A classificação específica Java EE e Jakarta EE fica para 2.11.4.
+
+## Java EE e Jakarta EE • versão 1.4.0
+
+A classificação usa a classe do frame. O nome do módulo e os sufixos Bean, DAO ou Service não determinam a categoria. A versão 1.4.0 mantém o formato das análises anteriores e identifica a revisão das regras para novos processamentos.
+
+- FRAMEWORK inclui as APIs faces, el, ejb, persistence, enterprise, inject, interceptor, transaction, validation, ws.rs e servlet nos dois espaços de nomes, javax e jakarta. Inclui também Mojarra, MyFaces, PrimeFaces, Weld, Hibernate, Undertow, RESTEasy, WildFly e pacotes selecionados do JBoss.
+- JDK mantém javax.sql, javax.naming e javax.transaction.xa. O pacote com.sun.faces é mais específico que com.sun e identifica Mojarra. Prefixos parecidos como javax.facesx não são correspondências.
+- GENERATED inclui as regras WELD_PROXY, EJB_VIEW e HIBERNATE_PROXY para padrões reconhecidos de nomes gerados. Elas têm precedência sobre o pacote da aplicação. As regras são heurísticas. Classes de negócio com nomes como PedidoProxy continuam seguindo as regras de pacote.
+- Os frames de infraestrutura mantêm relevância CONTEXTUAL. O filtro de frameworks mantém os proxies disponíveis. Só aplicação restringe a categoria a APPLICATION.
+
+O histórico conserva a categoria e a regra originais. Para aplicar a classificação atual em um anexo anterior, reprocessar e comparar as análises pelo histórico.
