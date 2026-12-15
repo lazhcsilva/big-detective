@@ -19,7 +19,7 @@ Em `source().next().save()`, as três chamadas começam na mesma coluna. Os fina
 
 - O catálogo inclui invocações em corpos de métodos e construtores explícitos, inclusive new, this e super. Inicializadores de campos e membros de classes locais ou anônimas ficam fora desse escopo.
 - Os argumentos preservam ordem, intervalo e tipo quando reconhecido por literal, cast ou criação de objeto. Outros tipos ficam pendentes. Valores literais e expressões completas não são armazenados.
-- Um receptor simples ou qualificado conserva os identificadores. Um receptor calculado conserva a posição. Os imports estáticos ficam no catálogo de tipos. O nome isolado não confirma destino, acesso estático nem origem interna ou externa. A resolução semântica pertence à 3.11.
+- Um receptor simples ou qualificado conserva os identificadores. Um receptor calculado conserva a posição. Os imports estáticos ficam no catálogo de tipos. O nome isolado não confirma destino, acesso estático nem origem interna ou externa. A [etapa 3.11](java-symbol-resolution.md) avalia candidatos dentro do escopo autorizado.
 - Referências a métodos e construtores têm aridade desconhecida e execução diferida. Em `factory()::run`, a referência é diferida e a chamada factory pertence ao contexto de criação. Chamadas dentro de lambdas registram o intervalo do corpo da lambda mais próxima.
 - surrounding(id) recupera condições, blocos e demais regiões da 3.9. A relação de aninhamento não demonstra que a chamada foi executada.
 

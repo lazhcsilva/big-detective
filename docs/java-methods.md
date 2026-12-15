@@ -10,7 +10,7 @@
 - Construtores usam `<init>` e retorno ausente. Construtores compactos de records usam os parâmetros do cabeçalho. O catálogo não sintetiza construtores implícitos, acessores ou métodos gerados.
 - Membros de tipos locais e anônimos ainda não têm identidade binária comprovada e ficam fora do catálogo. Seus intervalos continuam disponíveis em localTypes.
 
-Parâmetros primitivos, arrays primitivos e varargs primitivos permitem formar uma chave canônica. Com parâmetros de referência, a chave provisória usa a posição da declaração. A assinatura declarada preserva a grafia dos tipos sem resolver dependências. A resolução semântica está prevista para a etapa 3.11.
+Parâmetros primitivos, arrays primitivos e varargs primitivos permitem formar uma chave canônica. Com parâmetros de referência, a chave provisória usa a posição da declaração. A assinatura declarada preserva a grafia dos tipos sem resolver dependências. A [etapa 3.11](java-symbol-resolution.md) resolve assinaturas quando há evidência suficiente.
 
 ## Localização por linha
 
