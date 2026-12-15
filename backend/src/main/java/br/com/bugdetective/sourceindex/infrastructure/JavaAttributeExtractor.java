@@ -24,6 +24,10 @@ public final class JavaAttributeExtractor {
     }
 
     public SourceAttributes extract(JavaSourceParser.Parsed parsed) {
+        return extract(parsed, (node, owner, method) -> {});
+    }
+
+    SourceAttributes extract(JavaSourceParser.Parsed parsed, JavaMethodExtractor.MemberVisitor visitor) {
         var imports = new HashMap<String, String>();
         for (var item : parsed.ast().getImports()) {
             if (item.isAsterisk() || item.isStatic()) continue;
@@ -31,8 +35,10 @@ public final class JavaAttributeExtractor {
             imports.merge(name.substring(name.lastIndexOf('.') + 1), name, (a, b) -> a.equals(b) ? a : "");
         }
         var catalog = new Catalog(imports, new ArrayList<>());
-        var declarations = methods.extract(parsed, (node, owner, method) ->
-                catalog.visit(node, owner.id(), method));
+        var declarations = methods.extract(parsed, (node, owner, method) -> {
+            catalog.visit(node, owner.id(), method);
+            visitor.visit(node, owner, method);
+        });
         return new SourceAttributes(declarations, catalog.sites());
     }
 
