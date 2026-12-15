@@ -18,10 +18,15 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 @Component
 public final class JavaTypeExtractor {
     public SourceTypes extract(JavaSourceParser.Parsed parsed) {
+        return extract(parsed, (node, owner) -> {});
+    }
+
+    SourceTypes extract(JavaSourceParser.Parsed parsed, BiConsumer<Node, TypeDeclaration> member) {
         var ast = parsed.ast();
         String pkg = ast.getPackageDeclaration().map(p -> p.getNameAsString()).orElse("");
         var imports = ast.getImports().stream()
@@ -49,6 +54,9 @@ public final class JavaTypeExtractor {
             } else if (node instanceof ObjectCreationExpr creation && creation.getAnonymousClassBody().isPresent()
                     || node instanceof EnumConstantDeclaration constant && !constant.getClassBody().isEmpty()) {
                 locals.add(new LocalType(null, range(node)));
+            } else if (node instanceof com.github.javaparser.ast.body.BodyDeclaration<?>) {
+                var owner = owners.get(node.getParentNode().orElse(null));
+                if (owner != null) member.accept(node, owner);
             }
         });
         return new SourceTypes(parsed.file(), pkg, imports, types, locals);
@@ -72,7 +80,7 @@ public final class JavaTypeExtractor {
         return result;
     }
 
-    private static SourceRange range(Node node) {
+    static SourceRange range(Node node) {
         var r = node.getRange().orElseThrow(() -> new IllegalArgumentException("Nó sem posição"));
         return new SourceRange(new Position(r.begin.line, r.begin.column), new Position(r.end.line, r.end.column));
     }

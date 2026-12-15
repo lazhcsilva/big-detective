@@ -28,4 +28,4 @@ Execute na pasta backend com JDK 21 e cache Gradle disponível.
 ./gradlew test --offline --tests '*JavaTypeExtractorTest'
 ```
 
-A [suíte](../backend/src/test/java/br/com/bugdetective/sourceindex/infrastructure/JavaTypeExtractorTest.java) inclui um lote com dois módulos, tipos aninhados, declarações locais, imports, herança genérica e proteção dos metadados. Métodos e construtores entram na etapa 3.7.
+A [suíte](../backend/src/test/java/br/com/bugdetective/sourceindex/infrastructure/JavaTypeExtractorTest.java) inclui um lote com dois módulos, tipos aninhados, declarações locais, imports, herança genérica e proteção dos metadados. A [etapa 3.7](java-methods.md) usa os tipos identificados para extrair métodos e construtores.
