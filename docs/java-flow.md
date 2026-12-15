@@ -23,7 +23,7 @@ Na [amostra PedidoService](../backend/src/test/resources/source-index/negocio/sr
 - A análise descreve aninhamento sintático. Não avalia condições, alcançabilidade, propagação de exceções ou continuidade entre ramos de switch.
 - Em do-while a condição aparece após o corpo. Em switch com when, o seletor e a condição do case têm intervalos próprios.
 - Lambdas marcam um contexto de execução diferida. A referência a método recebe essa marca quando consultada pelo intervalo completo. A avaliação de seu receptor permanece no contexto externo.
-- Os membros de classes locais e anônimas ficam fora do método que as contém. A etapa 3.10 catalogará os pontos de chamada para consultar essas regiões.
+- Os membros de classes locais e anônimas ficam fora do método que as contém. A [etapa 3.10](java-calls.md) cataloga os pontos de chamada para consultar essas regiões.
 
 ## Testes
 
