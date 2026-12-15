@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 import static br.com.bugdetective.sourceindex.infrastructure.JavaTypeExtractor.range;
 
@@ -25,12 +26,16 @@ public final class JavaFlowExtractor {
     }
 
     public SourceFlow extract(JavaSourceParser.Parsed parsed) {
+        return extract(parsed, (method, node) -> {});
+    }
+
+    SourceFlow extract(JavaSourceParser.Parsed parsed, BiConsumer<MethodId, Node> visitor) {
         var bodies = new ArrayList<Body>();
         var catalog = attributes.extract(parsed, (node, owner, method) -> {
             if (method == null || method.symbol().body() == null) return;
             for (Node child : node.getChildNodes()) {
                 if (child instanceof BlockStmt block)
-                    bodies.add(new Collector().collect(method.symbol().id(), block));
+                    bodies.add(new Collector().collect(method.symbol().id(), block, visitor));
             }
         });
         return new SourceFlow(catalog, bodies);
@@ -39,7 +44,7 @@ public final class JavaFlowExtractor {
     private static final class Collector {
         private final List<Region> regions = new ArrayList<>();
 
-        Body collect(MethodId method, BlockStmt block) {
+        Body collect(MethodId method, BlockStmt block, BiConsumer<MethodId, Node> visitor) {
             var excluded = new ArrayList<SourceRange>();
             var pending = new ArrayDeque<Node>();
             pending.push(block);
@@ -50,6 +55,7 @@ public final class JavaFlowExtractor {
                     excluded.add(range(node));
                     continue;
                 }
+                visitor.accept(method, node);
                 inspect(node);
                 for (var child : node.getChildNodes().reversed()) pending.push(child);
             }
