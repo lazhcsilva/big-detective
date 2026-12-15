@@ -19,7 +19,7 @@ O [plano da versão 0.3.0](docs/phase-three.md) organiza 20 etapas de análise e
 
 O [extrator da 3.6](docs/java-types.md) identifica tipos e relações de herança e implementação. O [catálogo da 3.7](docs/java-methods.md) permite localizar métodos e construtores por linha. A [etapa 3.8](docs/java-attributes.md) identifica atributos, anotações e pontos de injeção explícitos.
 
-A [etapa 3.9](docs/java-flow.md) identifica o contexto de condições, exceções e retornos. A [etapa 3.10](docs/java-calls.md) identifica chamadas, receptores e argumentos. A indexação ainda não está disponível na interface.
+A [etapa 3.9](docs/java-flow.md) identifica o contexto de condições, exceções e retornos. A [etapa 3.10](docs/java-calls.md) identifica chamadas, receptores e argumentos. A [etapa 3.11](docs/java-symbol-resolution.md) resolve símbolos e sobrecargas por módulo. A indexação ainda não está disponível na interface.
 
 ## Execução local
 
