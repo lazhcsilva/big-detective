@@ -26,10 +26,19 @@ public final class JavaMethodExtractor {
     }
 
     public SourceMethods extract(JavaSourceParser.Parsed parsed) {
+        return extract(parsed, (node, owner, method) -> {});
+    }
+
+    interface MemberVisitor {
+        void visit(Node node, SourceSymbols.TypeDeclaration owner, Method method);
+    }
+
+    SourceMethods extract(JavaSourceParser.Parsed parsed, MemberVisitor visitor) {
         var methods = new ArrayList<Method>();
         var declarations = types.extract(parsed, (node, owner) -> {
             Method method = extractMember(node, owner);
             if (method != null) methods.add(method);
+            visitor.visit(node, owner, method);
         });
         return new SourceMethods(declarations, methods);
     }

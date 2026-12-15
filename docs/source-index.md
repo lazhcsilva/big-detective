@@ -119,7 +119,7 @@ As [amostras locais](../backend/src/test/resources/source-index/) não têm scri
 
 [SourceIndexContractTest](../backend/src/test/java/br/com/bugdetective/sourceindex/SourceIndexContractTest.java) confere a estrutura das amostras com JavaParser e a leitura das duas pilhas pelo interpretador existente. Não testa resolução semântica, descoberta, autorização Git ou construção do grafo. Esses resultados são critérios de aceite das etapas posteriores.
 
-## 9. Verificação e passagem para 3.8
+## 9. Verificação e passagem para 3.9
 
 Execute a partir de backend com JDK 21. A opção offline depende do cache Gradle.
 
@@ -130,4 +130,4 @@ Execute a partir de backend com JDK 21. A opção offline depende do cache Gradl
 
 Nas etapas seguintes, medir cobertura de arquivos válidos sobre os elegíveis e chamadas com declaração única sobre os pontos estáticos encontrados. Informar contadores separados de chamadas sem resolução e candidatos, sem contar alternativas como novas chamadas. Com denominador zero, mostrar indisponível. Medir tempo, pico de memória e avisos por projeto. Não usar cobertura como sinônimo de acurácia.
 
-A [etapa 3.2](project-discovery.md) cobre Maven, Gradle, Ant, Eclipse, raízes de teste e exclusões com descritores em memória. A [etapa 3.3](revision-sources.md) conecta a descoberta à leitura autorizada por revisão. A [etapa 3.4](source-symbols.md) define as identidades e os intervalos das declarações. A [etapa 3.5](java-source-parser.md) gera árvores sintáticas por arquivo. A [etapa 3.6](java-types.md) extrai tipos e relações declaradas. A [etapa 3.7](java-methods.md) extrai métodos e construtores e localiza declarações por linha. A 3.8 cobrirá atributos e anotações.
+A [etapa 3.2](project-discovery.md) cobre Maven, Gradle, Ant, Eclipse, raízes de teste e exclusões com descritores em memória. A [etapa 3.3](revision-sources.md) conecta a descoberta à leitura autorizada por revisão. A [etapa 3.4](source-symbols.md) define as identidades e os intervalos das declarações. A [etapa 3.5](java-source-parser.md) gera árvores sintáticas por arquivo. A [etapa 3.6](java-types.md) extrai tipos e relações declaradas. A [etapa 3.7](java-methods.md) extrai métodos e construtores e localiza declarações por linha. A [etapa 3.8](java-attributes.md) cataloga atributos, anotações e evidências de injeção. A 3.9 cobrirá condições e exceções.
