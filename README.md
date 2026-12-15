@@ -17,7 +17,7 @@ Consulte os [exemplos de análise](docs/analysis-ui.md), a [matriz Java legado](
 
 O [plano da versão 0.3.0](docs/phase-three.md) organiza 20 etapas de análise estática e grafo. A [especificação 3.1](docs/source-index.md) define os contratos e exemplos de teste. A [descoberta de módulos da 3.2](docs/project-discovery.md) identifica estruturas Java no backend. A [leitura por revisão da 3.3](docs/revision-sources.md) fornece lotes de fontes do commit selecionado. O [modelo de domínio da 3.4](docs/source-symbols.md) distingue declarações por índice, módulo, arquivo, tipo e assinatura. O [parser da 3.5](docs/java-source-parser.md) gera árvores sintáticas por arquivo.
 
-O [extrator da 3.6](docs/java-types.md) identifica tipos e relações de herança e implementação. O [catálogo da 3.7](docs/java-methods.md) permite localizar métodos e construtores por linha. A indexação ainda não está disponível na interface.
+O [extrator da 3.6](docs/java-types.md) identifica tipos e relações de herança e implementação. O [catálogo da 3.7](docs/java-methods.md) permite localizar métodos e construtores por linha. A [etapa 3.8](docs/java-attributes.md) identifica atributos, anotações e pontos de injeção explícitos. A indexação ainda não está disponível na interface.
 
 ## Execução local
 

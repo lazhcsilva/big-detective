@@ -50,6 +50,7 @@ public final class JavaTypeExtractor {
                 String binary = owner == null ? qualified : owner.id().binaryName() + "$" + name;
                 var declaration = new TypeDeclaration(new TypeId(parsed.file(), binary), kind(type), qualified, range(type));
                 owners.put(type, declaration);
+                member.accept(type, declaration);
                 types.add(new DeclaredType(declaration, owner == null ? null : owner.id(), supertypes(type)));
             } else if (node instanceof ObjectCreationExpr creation && creation.getAnonymousClassBody().isPresent()
                     || node instanceof EnumConstantDeclaration constant && !constant.getClassBody().isEmpty()) {
